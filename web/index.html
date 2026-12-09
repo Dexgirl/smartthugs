@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmartThugs">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://smartthugs.xyz/app">
+<meta property="og:url" content="https://smartthugs.xyz/app">
+<title>SmartThugs: smart-money agent for the Solana trenches</title>
+<meta name="description" content="An AI agent that finds smart-money wallets with CoinGecko data, researches any coin, and copy-trades the best wallets live with simulated money.">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-dark-32.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-light-32.png" media="(prefers-color-scheme: light)">
+<meta property="og:image" content="https://smartthugs.xyz/brand/smartthugs-dark-512.png">
+<script>(function(){try{var t=localStorage.getItem("st-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();</script>
+<style>
+  @font-face { font-family: "Inter"; src: url("/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+  :root {
+    color-scheme: dark;
+    --page: #000;
+    --surface-1: #161617;
+    --surface-2: #202122;
+    --surface-3: #2a2b2d;
+    --line: #2c2d30;
+    --grid: #27282a;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    --accent-soft: rgba(51,140,237,.14);
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --card-bg: rgba(22,22,23,.78);
+    --card-border: rgba(255,255,255,.07);
+    --card-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px rgba(0,0,0,.35);
+    --chrome-bg: rgba(10,11,12,.74);
+    --banner-bg: linear-gradient(90deg, rgba(124,92,255,.20), rgba(51,140,237,.10) 60%, rgba(51,140,237,.04));
+    --banner-border: rgba(124,92,255,.32);
+    --banner-ink: #b3a3ff;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --page: #f4f5f7;
+    --surface-1: #ffffff;
+    --surface-2: #f3f4f6;
+    --surface-3: #e9ebee;
+    --line: #e5e7eb;
+    --grid: #eef0f2;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #257de0;
+    --accent-soft: rgba(37,125,224,.10);
+    --card-bg: #ffffff;
+    --card-border: #eceef1;
+    --card-shadow: 0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.05);
+    --chrome-bg: rgba(255,255,255,.86);
+    --banner-bg: linear-gradient(90deg, #f1ecff, #f4f0ff 55%, #f7f5ff);
+    --banner-border: #e4dcff;
+    --banner-ink: #6a4ce6;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--page); }
+  body { margin: 0; color: var(--text-primary); font: 14px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-feature-settings: "cv11", "ss01"; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* background: looping panther video in dark mode, soft gradient in light mode */
+  .bgfx { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #000 url("/brand/bg-panther.jpg") center / cover no-repeat; }
+  .bgfx video { width: 100%; height: 100%; object-fit: cover; opacity: .5; display: block; }
+  .bgfx::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 60% 45%, rgba(0,0,0,0) 0%, rgba(0,0,0,.45) 70%, rgba(0,0,0,.78) 100%), linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.7)); }
+  @media (prefers-reduced-motion: reduce) { .bgfx video { display: none; } }
+  :root[data-theme="light"] .bgfx { background: radial-gradient(ellipse 60% 45% at 85% 0%, rgba(37,125,224,.08), transparent 70%), var(--page); }
+  :root[data-theme="light"] .bgfx video, :root[data-theme="light"] .bgfx::after { display: none; }
+  .on-light { display: none !important; }
+  :root[data-theme="light"] .on-dark { display: none !important; }
+  :root[data-theme="light"] .on-light { display: block !important; }
+
+  /* shell: sidebar + top bar */
+  .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+  .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 16px 14px; background: var(--chrome-bg); backdrop-filter: blur(12px); border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text-primary); padding: 4px 6px 14px; }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  .side .label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); padding: 10px 8px 4px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; color: var(--text-secondary); font-weight: 500; }
+  .nav a svg { width: 18px; height: 18px; flex: none; }
+  .nav a:hover { background: var(--surface-2); color: var(--text-primary); text-decoration: none; }
+  .nav a.on { background: var(--surface-2); color: var(--text-primary); box-shadow: inset 2px 0 0 var(--accent); }
+  .side .help { margin-top: auto; padding: 12px; border-radius: 12px; background: var(--surface-2); font-size: 12px; color: var(--text-secondary); }
+  .side .help b { color: var(--text-primary); display: block; margin-bottom: 2px; }
+  .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 24px; background: var(--chrome-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .crumb { color: var(--text-secondary); white-space: nowrap; }
+  .crumb b { color: var(--text-primary); font-weight: 600; }
+  .search { flex: 1; max-width: 520px; margin: 0 auto; position: relative; }
+  .search input { width: 100%; padding-left: 34px; border-radius: 10px; background: var(--surface-2); }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-secondary); }
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .live { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+  .dot.on { background: var(--good); box-shadow: 0 0 0 3px rgba(10,172,35,.18); }
+  .dot.off { background: var(--critical); }
+  .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-primary); display: grid; place-items: center; padding: 0; flex: none; }
+  .icon-btn svg { width: 17px; height: 17px; }
+  .icon-btn .moon { display: none; } :root[data-theme="light"] .icon-btn .sun { display: none; } :root[data-theme="light"] .icon-btn .moon { display: block; }
+  .content { padding: 22px 24px 32px; min-width: 0; }
+  @media (max-width: 1100px) { .shell { grid-template-columns: 64px minmax(0, 1fr); } .side .txt, .side .label, .side .help, .brand span { display: none; } .nav a { justify-content: center; } }
+  @media (max-width: 720px) { .shell { grid-template-columns: minmax(0, 1fr); } .side { display: none; } .crumb { display: none; } .live .txt { display: none; } .topbar { padding: 0 12px; } .content { padding: 16px 12px; } }
+  .mobile-nav { display: none; gap: 4px; overflow-x: auto; margin-bottom: 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+  /* phones, installed app (Android / iPhone) */
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  .topbar { padding-top: env(safe-area-inset-top); height: calc(60px + env(safe-area-inset-top)); padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  .content { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .install { display: none; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border-radius: var(--radius); background: var(--banner-bg); border: 1px solid var(--banner-border); }
+  .install.show { display: flex; }
+  .install img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .install .t { flex: 1; min-width: 0; font-size: 13px; color: var(--text-secondary); } .install .t b { display: block; color: var(--text-primary); font-size: 14px; }
+  .install .x { background: none; border: 0; color: var(--text-secondary); font-size: 20px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+  .ios-sheet { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); }
+  .ios-sheet.show { display: flex; }
+  .ios-sheet .in { width: min(440px, 100%); margin: 0 10px calc(10px + env(safe-area-inset-bottom)); padding: 20px; border-radius: 20px; background: var(--surface-1); border: 1px solid var(--line); font-size: 14px; }
+  .ios-sheet ol { margin: 10px 0 16px; padding-left: 20px; color: var(--text-secondary); } .ios-sheet li { margin: 6px 0; } .ios-sheet li b { color: var(--text-primary); }
+  @media (max-width: 720px) {
+    input, select, textarea { font-size: 16px !important; } /* stops iPhone zooming into inputs */
+    .topbar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); gap: 8px; }
+    .wlinks a, .wlinks .copy { padding: 7px 9px; font-size: 12px; }
+    .btn, .icon-btn { min-height: 40px; }
+  }
+  @media (display-mode: standalone) { .topbar { background: var(--page); } }
+  .mobile-nav a { padding: 7px 12px; border-radius: 8px; background: var(--surface-2); color: var(--text-secondary); white-space: nowrap; }
+  .mobile-nav a.on { color: var(--text-primary); }
+  @media (max-width: 720px) { .mobile-nav { display: flex; } }
+
+  /* page header + banner */
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+  .sub { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { background: var(--accent); color: #fff; border: 0; border-radius: 9px; padding: 8px 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line); }
+  .btn svg { width: 15px; height: 15px; }
+  .banner { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--radius); background: var(--banner-bg); border: 1px solid var(--banner-border); margin-bottom: 16px; }
+  .banner .tag { flex: none; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--banner-ink); background: rgba(124,92,255,.12); border-radius: 8px; padding: 6px 9px; line-height: 1.2; }
+  .banner .tag svg { width: 14px; height: 14px; }
+  .banner .title { font-weight: 600; }
+  .banner .text { color: var(--text-secondary); font-size: 13px; }
+  /* scorecard verdict: panther mood + three meters */
+  .verdict { display: grid; grid-template-columns: 112px 1fr; gap: 18px; align-items: center; padding: 16px 18px; border-radius: var(--radius); background: var(--banner-bg); border: 1px solid var(--banner-border); }
+  .verdict .mood { position: relative; width: 112px; height: 112px; border-radius: 22px; overflow: hidden; background: #050505; box-shadow: 0 0 0 1px var(--banner-border), 0 0 28px -6px var(--mood); }
+  .verdict .mood img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .verdict .mood.placeholder img { opacity: .9; transform: scale(.86); }
+  .verdict .mood:not(.placeholder) .badge { display: none; }
+  .verdict .mood[data-mood="sleeping"] img { filter: grayscale(1) brightness(.55); }
+  .verdict .mood[data-mood="rekt"] img { filter: saturate(.5) brightness(.8); }
+  .verdict .mood .badge { position: absolute; right: 6px; bottom: 6px; font-size: 18px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .verdict .vhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .verdict .vword { font-size: 22px; font-weight: 700; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 9px; }
+  .verdict .vword::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--mood); box-shadow: 0 0 10px var(--mood); }
+  .verdict .vline { color: var(--text-secondary); font-size: 13px; }
+  .meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 10px; }
+  .meter .ml { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+  .meter .ml b { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+  .meter .ml b::first-letter { text-transform: uppercase; }
+  .meter .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .meter .bar i { height: 7px; border-radius: 4px; background: var(--surface-3); }
+  .meter .bar i.on { background: var(--mc); }
+  .verdict details { font-size: 13px; color: var(--text-secondary); }
+  .verdict summary { cursor: pointer; color: var(--banner-ink); font-weight: 600; font-size: 12px; list-style: none; }
+  .verdict summary::-webkit-details-marker { display: none; }
+  .verdict summary::after { content: " ▾"; }
+  .verdict details[open] summary::after { content: " ▴"; }
+  @media (max-width: 900px) { #agentVerdict .meters { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (max-width: 640px) { .verdict { grid-template-columns: 72px 1fr; } .verdict .mood { width: 72px; height: 72px; border-radius: 16px; } .meters { grid-template-columns: 1fr; } }
+  .banner .stat { display: inline-block; font-weight: 600; color: var(--banner-ink); background: rgba(124,92,255,.12); border-radius: 6px; padding: 0 6px; margin: 0 3px 0 0; font-variant-numeric: tabular-nums; }
+
+  /* grids and cards */
+  .grid { display: grid; gap: 16px; }
+  .g-dash { grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr) minmax(240px, 1fr); }
+  .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-coin { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); align-items: start; }
+  .stack { display: grid; gap: 16px; align-content: start; }
+  @media (max-width: 1200px) { .g-dash { grid-template-columns: 1fr 1fr; } .g-dash > .center { grid-column: 1 / -1; order: -1; } }
+  @media (max-width: 900px) { .g-dash, .g-3, .g-2, .g-coin { grid-template-columns: 1fr; } }
+  .mt { margin-top: 16px; }
+  .card { background: var(--card-bg); -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); border: 1px solid var(--card-border); box-shadow: var(--card-shadow); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .wtabs { margin-bottom: 4px; }
+  .wrow { align-items: center; }
+  .wrow .wrank { width: 22px; flex: none; color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .wrow .wtop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .wlinks { display: inline-flex; gap: 4px; margin-left: auto; }
+  .wlinks a, .wlinks .copy { font-size: 11px; line-height: 1; padding: 4px 6px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-secondary); cursor: pointer; font-family: inherit; }
+  .wlinks a:hover, .wlinks .copy:hover { color: var(--text-primary); }
+  .wlinks .copy.done, #copyAllBtn.done { color: var(--good); }
+  .wmore { width: 100%; margin-top: 10px; justify-content: center; }
+  .ctoggle { display: inline-flex; padding: 2px; gap: 2px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); }
+  .ctoggle button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px; font-size: 12px; color: var(--text-secondary); }
+  .ctoggle button svg { width: 14px; height: 14px; }
+  .ctoggle button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+  .ctoggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-h h2 { white-space: nowrap; }
+  .card-h > .small { text-align: right; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card-h h2 { font-size: 14px; margin: 0; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-h h2 svg { width: 16px; height: 16px; color: var(--text-secondary); }
+  .card-h .more { font-size: 12px; color: var(--accent); white-space: nowrap; background: none; border: 0; padding: 0; }
+  .big { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .delta { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 12px; }
+  .up { color: var(--good); }
+  .down { color: var(--critical); }
+  .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .minis .l { font-size: 11px; color: var(--text-secondary); }
+  .minis .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bars { display: grid; gap: 11px; }
+  .bar-row .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; }
+  .bar-row .top span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .track { height: 6px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+  .track > i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+  .track.good > i { background: var(--good); } .track.bad > i { background: var(--critical); }
+  .empty { color: var(--text-secondary); padding: 18px 4px; text-align: center; font-size: 13px; }
+  .err { color: var(--critical); }
+
+  /* funnel */
+  .funnel-head { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+  .funnel-head .l { font-size: 12px; color: var(--text-secondary); }
+  .funnel-head .v { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .funnel-head .d { font-size: 11px; color: var(--text-secondary); }
+  @media (max-width: 720px) { .funnel-head { grid-template-columns: repeat(2, 1fr); } }
+
+  /* lists */
+  .list-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--grid); }
+  .list-row:last-child { border-bottom: 0; }
+  .list-row .main { flex: 1; min-width: 0; }
+  .list-row .amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .reason { color: var(--text-secondary); font-size: 12px; margin-top: 1px; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+  .pill.good { border-color: rgba(10,172,35,.5); } .pill.warn { border-color: rgba(251,179,21,.55); } .pill.bad { border-color: rgba(220,60,61,.6); }
+  .pill .i { font-size: 10px; }
+  .pill.good .i { color: var(--good); } .pill.warn .i { color: var(--warning); } .pill.bad .i { color: var(--critical); }
+  details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12px; margin: 6px 0 0; }
+  .kv dt { color: var(--text-secondary); } .kv dd { margin: 0; word-break: break-all; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-secondary); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; }
+  .scroll { overflow-x: auto; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: var(--surface-2); }
+
+  /* charts */
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; transform: translate(-50%, -115%); display: none; font-variant-numeric: tabular-nums; box-shadow: 0 6px 20px rgba(0,0,0,.2); z-index: 2; }
+  .donut-wrap { display: flex; align-items: center; gap: 18px; }
+  .legend { display: grid; gap: 6px; font-size: 12px; flex: 1; }
+  .legend div { display: flex; align-items: center; gap: 8px; }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+  /* forms */
+  input, select { font: inherit; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; min-width: 0; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row input.grow { flex: 1; min-width: 240px; }
+  .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; }
+  .field .hint { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .switch { display: flex; align-items: center; gap: 8px; padding-top: 22px; }
+  .switch label { margin: 0; color: var(--text-primary); }
+
+  /* coin report */
+  .coinhead { display: flex; gap: 14px; align-items: center; }
+  .coinhead img { width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; }
+  .stat .l { font-size: 11px; color: var(--text-secondary); }
+  .stat .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .score-part { padding: 10px 0; border-bottom: 1px solid var(--grid); }
+  .score-part:last-child { border-bottom: 0; }
+  .score-part ul, ul.list { margin: 4px 0 0; padding-left: 18px; color: var(--text-secondary); font-size: 12px; }
+  .ai-tag { font-size: 11px; color: var(--warning); border: 1px solid rgba(251,179,21,.45); border-radius: 999px; padding: 1px 7px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* attribution */
+  .attr { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .attr a { color: var(--text-secondary); }
+  .credit { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; text-decoration: none !important; }
+  .credit img { height: 22px; width: auto; display: block; }
+  .credit .fallback { color: var(--text-primary); font-weight: 600; }
+  footer { display: flex; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; align-items: center; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-secondary); font-size: 12px; }
+  footer a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><video autoplay muted loop playsinline preload="auto" poster="/brand/bg-panther.jpg" disablepictureinpicture><source src="/brand/bg-panther.mp4" type="video/mp4"></video></div>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/" title="Home"><img class="on-dark" src="/brand/smartthugs-dark-64.png" alt=""><img class="on-light" src="/brand/smartthugs-light-64.png" alt=""><span>SmartThugs</span></a>
+    <div class="label">Menu</div>
+    <nav class="nav">
+      <a href="#agent" data-tab="agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span class="txt">Live agent</span></a>
+      <a href="#coin" data-tab="coin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt">Check a coin</span></a>
+      <a href="#wallets" data-tab="wallets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12H3z"/><path d="M16 13h2"/><path d="M3 7l3-4h12l3 4"/></svg><span class="txt">Smart money</span></a>
+      <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="txt">Agent settings</span></a>
+    </nav>
+    <div class="label">About</div>
+    <nav class="nav">
+      <a href="/terms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span class="txt">Terms &amp; data</span></a>
+    </nav>
+    <div class="help"><b>Paper trading only</b>The agent copies real smart money wallets, but trades with pretend money. Nothing here is financial advice.</div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="crumb">SmartThugs · <b id="crumb">Live agent</b></div>
+      <form class="search" id="topSearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="topInput" placeholder="Paste a CA to check a coin   ( / )" autocomplete="off" spellcheck="false" aria-label="Paste a contract address">
+      </form>
+      <div class="top-actions">
+        <div class="live" title="Real-time feed of the wallets the agent follows"><span class="dot" id="feedDot"></span><span class="txt" id="feedTxt">connecting…</span></div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch light or dark mode" title="Light / dark mode">
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button class="btn ghost" id="connectBtn" type="button">Connect wallet</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="install" id="installBar"><img src="/brand/app-icon-192.png" alt=""><div class="t"><b>Get the SmartThugs app</b>Install it on your phone. Opens full screen, one tap from your home screen.</div><button class="btn" id="installBtn" type="button">Install</button><button class="x" id="installX" type="button" aria-label="Not now">×</button></div>
+      <div class="ios-sheet" id="iosSheet" role="dialog" aria-modal="true" aria-label="Install on iPhone"><div class="in"><b>Add SmartThugs to your Home Screen</b><ol><li>Tap the <b>Share</b> button <span aria-hidden="true">(the square with an arrow ↑)</span> in Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The panther shows up with your apps.</li></ol><button class="btn" id="iosOk" type="button" style="width:100%;justify-content:center">Got it</button></div></div>
+      <nav class="mobile-nav nav">
+        <a href="#agent" data-tab="agent">Live agent</a><a href="#coin" data-tab="coin">Check a coin</a><a href="#wallets" data-tab="wallets">Smart money</a><a href="#settings" data-tab="settings">Settings</a><a href="/terms">Terms</a>
+      </nav>
+
+      <!-- ================= LIVE AGENT ================= -->
+      <section id="tab-agent">
+        <div class="page-head">
+          <div><h1>Live agent <span class="pill" id="agentState">…</span></h1><div class="sub" id="agentSub">Copying the best Solana smart money wallets in real time, with paper money</div></div>
+          <div class="actions">
+            <a class="btn ghost" href="#settings">Agent settings</a>
+            <button class="btn" id="exportBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download trades</button>
+          </div>
+        </div>
+
+        <div id="agentVerdict" style="margin-bottom:16px"><div class="verdict" style="--mood:var(--text-secondary)"><div class="mood placeholder"><img src="/brand/smartthugs-dark-192.png" alt=""></div><div class="vline">Loading the agent…</div></div></div>
+
+        <div class="grid g-dash">
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Wallet balance</h2></div>
+              <div class="big" id="kEquity">–</div>
+              <div class="delta" id="kEquityDelta"></div>
+              <div class="minis">
+                <div><div class="l">Cash left</div><div class="v" id="kCash">–</div></div>
+                <div><div class="l">Fees paid</div><div class="v" id="kFees">–</div></div>
+                <div><div class="l">Profit taken</div><div class="v" id="kRealized">–</div></div>
+                <div><div class="l">Copy speed</div><div class="v" id="kLag">–</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Who we copy</h2><span class="small muted">buys per wallet</span></div>
+              <div class="bars" id="sources"></div>
+            </div>
+          </div>
+
+          <div class="card center">
+            <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>Returns over time</h2><span data-ctoggle></span></div>
+            <div class="small muted" id="eqNote" style="margin:-6px 0 6px"></div>
+            <div class="chart" id="eqChart"></div>
+            <div class="attr" data-attr="cg"></div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Coins we aped</h2><span class="small muted">PnL per coin</span></div>
+              <div class="bars" id="coinsTraded"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Wins vs losses</h2><span class="small muted" id="winRate"></span></div>
+              <div id="outcomes"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.5V19l4 2v-8.5z"/></svg>From buy to bag</h2><span class="small muted" id="funnelNote"></span></div>
+          <div class="funnel-head" id="funnelHead"></div>
+          <div class="chart" id="funnelChart"></div>
+        </div>
+
+        <div class="grid g-3 mt">
+          <div class="card"><div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Bags we hold</h2></div><div id="openList"></div></div>
+          <div class="card"><div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Latest trades</h2><button class="more" data-more="trades">View more</button></div><div id="tradesList"></div></div>
+          <div class="card"><div class="card-h"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/></svg>Smart money moves</h2><button class="more" data-more="signals">View more</button></div><div id="signalsList"></div></div>
+        </div>
+      </section>
+
+      <!-- ================= COIN REPORT ================= -->
+      <section id="tab-coin" hidden>
+        <div class="page-head">
+          <div><h1>Check a coin</h1><div class="sub">Paste any CA: price, rug checks, top traders and whether smart money is in it</div></div>
+        </div>
+        <div class="card">
+          <form class="row" id="caForm">
+            <input class="grow mono" id="caInput" placeholder="Paste a CA (Solana, Base, Ethereum, BSC…)" autocomplete="off" spellcheck="false">
+            <select id="caChain" aria-label="Chain">
+              <option value="">Auto-detect chain</option>
+              <option value="solana">Solana</option><option value="base">Base</option><option value="ethereum">Ethereum</option>
+              <option value="bsc">BSC</option><option value="robinhood">Robinhood</option><option value="arbitrum">Arbitrum</option>
+            </select>
+            <button class="btn" id="caBtn">Check it</button>
+          </form>
+          <div id="caMsg" class="small" style="margin-top:8px"></div>
+        </div>
+        <div id="caOut"></div>
+      </section>
+
+      <!-- ================= WALLETS ================= -->
+      <section id="tab-wallets" hidden>
+        <div class="page-head">
+          <div><h1>Smart money</h1><div class="sub">Solana wallets that caught winning memecoins early and kept printing. Snipers, bots, bundles, fresh wallets and devs are filtered out.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Leaderboard</h2><span class="small muted" id="walletsNote"></span></div>
+          <div class="scroll" id="walletsTbl"></div>
+          <div class="attr" data-attr="cg"></div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section id="tab-settings" hidden>
+        <div class="page-head">
+          <div><h1>Agent settings</h1><div class="sub">Anyone can see how the agent is set up. Only the owner's wallet can change it, by signing a free message (no transaction).</div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Settings</h2><span class="small muted" id="walletTxt">No wallet connected</span></div>
+          <form id="setForm"><div class="settings-grid" id="setFields"></div>
+            <div class="row" style="margin-top:16px"><button class="btn" id="saveBtn" type="submit">Sign &amp; save</button><span id="setMsg" class="small"></span></div>
+          </form>
+        </div>
+      </section>
+
+      <footer>
+        <div class="row" style="gap:8px 20px">
+          <a class="credit" href="https://www.coingecko.com/en/api?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>Data powered by</span><img class="brand-logo on-dark" src="/brand/coingecko-api.svg" alt="CoinGecko API" data-name="CoinGecko API"><img class="brand-logo on-light" src="/brand/coingecko-api-light.svg" alt="CoinGecko API" data-name="CoinGecko API"></a>
+          <a class="credit" href="https://www.geckoterminal.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>On-chain data provided by</span><img class="brand-logo on-dark" src="/brand/geckoterminal.svg" alt="GeckoTerminal" data-name="GeckoTerminal"><img class="brand-logo on-light" src="/brand/geckoterminal-light.svg" alt="GeckoTerminal" data-name="GeckoTerminal"></a>
+          <span>Some coins: data from <a href="https://dexscreener.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener">DexScreener</a></span>
+        </div>
+        <div class="row" style="gap:6px 16px"><span>Simulated trades. Not financial advice.</span><a href="/terms">Terms</a></div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------------- helpers ----------------
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "");
+const SOLSCAN = { tx: (s) => `https://solscan.io/tx/${encodeURIComponent(s)}`, acct: (a) => `https://solscan.io/account/${encodeURIComponent(a)}`, token: (m) => `https://solscan.io/token/${encodeURIComponent(m)}` };
+function usd(n, digits) {
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return "–";
+  n = Number(n);
+  const a = Math.abs(n);
+  const s = a >= 1e9 ? `$${(a / 1e9).toFixed(2)}B` : a >= 1e6 ? `$${(a / 1e6).toFixed(2)}M` : a >= 1e4 ? `$${(a / 1e3).toFixed(1)}k` : `$${a.toLocaleString("en-US", { minimumFractionDigits: digits ?? (a < 100 ? 2 : 0), maximumFractionDigits: digits ?? (a < 100 ? 2 : 0) })}`;
+  return n < 0 ? `-${s}` : s;
+}
+function price(p) {
+  if (p === null || p === undefined) return "–";
+  p = Number(p);
+  if (p >= 1) return `$${p.toLocaleString("en-US", { maximumFractionDigits: 4 })}`;
+  const s = p.toPrecision(4);
+  return `$${Number(s) < 1e-6 ? Number(s).toExponential(3) : s}`;
+}
+const pct = (n) => (n === null || n === undefined ? "–" : `${n >= 0 ? "+" : ""}${Number(n).toFixed(1)}%`);
+const signed = (n) => (n === null || n === undefined ? "–" : `${n >= 0 ? "+" : "-"}${usd(Math.abs(n))}`);
+const cls = (n) => (n > 0 ? "up" : n < 0 ? "down" : "");
+function ago(iso) {
+  if (!iso) return "–";
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return `${Math.max(0, Math.round(s))}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  return `${Math.round(s / 86400)}d ago`;
+}
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({ error: "Unexpected answer from the server" }));
+  if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+  return j;
+}
+const LEVEL = {
+  pass: ["good", "✓"], strong: ["good", "▲"], up: ["good", "▲"],
+  partial: ["warn", "!"], caution: ["warn", "!"], mixed: ["warn", "●"], some: ["warn", "●"], flat: ["warn", "●"], unknown: ["", "?"],
+  fail: ["bad", "✕"], weak: ["bad", "▼"], none: ["bad", "○"], down: ["bad", "▼"],
+};
+const pill = (level, label) => { const [c, i] = LEVEL[level] ?? ["", "•"]; return `<span class="pill ${c}"><span class="i">${i}</span>${esc(label ?? level)}</span>`; };
+
+// attribution (CoinGecko attribution guide): official logos, linked, with our own lead-in text.
+// Shown once per screen, right under its data, and in the footer. Logo files: web/brand/ (official, unmodified, from CoinGecko's Brand Kit: CGAPI-Lockup-1.svg and GT-Lockup-1.svg, the light-text versions for dark backgrounds).
+const CG_URL = "https://www.coingecko.com/en/api?utm_source=smartthugs&utm_medium=referral";
+const GT_URL = "https://www.geckoterminal.com?utm_source=smartthugs&utm_medium=referral";
+const credit = (lead, url, logo, name) => `<a class="credit" href="${url}" target="_blank" rel="noopener"><span>${lead}</span><img class="brand-logo on-dark" src="/brand/${logo}.svg" alt="${name}" data-name="${name}"><img class="brand-logo on-light" src="/brand/${logo}-light.svg" alt="${name}" data-name="${name}"></a>`;
+const ATTR = {
+  cg: credit("Data powered by", CG_URL, "coingecko-api", "CoinGecko API") + credit("On-chain data provided by", GT_URL, "geckoterminal", "GeckoTerminal"),
+  ds: `<a href="https://dexscreener.com?utm_source=smartthugs&utm_medium=referral" target="_blank" rel="noopener">Data provided by DexScreener</a><span>CoinGecko doesn't list this coin or its chain</span>`,
+};
+// if a logo file is missing, show the name as text so the credit never disappears
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && img.classList.contains("brand-logo")) {
+    const t = document.createElement("span"); t.className = "fallback " + [...img.classList].filter((c) => c.startsWith("on-")).join(" "); t.textContent = img.dataset.name; img.replaceWith(t);
+  }
+}, true);
+document.querySelectorAll("[data-attr]").forEach((el) => (el.innerHTML = ATTR[el.dataset.attr]));
+
+// ---------------- line chart (single series, hover crosshair + tooltip) ----------------
+function lineChart(el, points, { fmt = usd, height = 220, baseline = null, color = "var(--accent)", timeFmt } = {}) {
+  if (points.length < 2) { el.innerHTML = `<div class="empty">Not enough data yet: the chart fills in as the agent runs.</div>`; return; }
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+  let lo = Math.min(...ys, baseline ?? Infinity), hi = Math.max(...ys, baseline ?? -Infinity);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const longest = Math.max(...[0, 1, 2, 3].map((i) => String(fmt(lo + ((hi - lo) * i) / 3)).length));
+  const W = Math.max(320, el.clientWidth || 800), H = height, L = Math.max(48, longest * 6.6 + 12), R = 12, T = 10, B = 24;
+  const x = (t) => L + ((t - xs[0]) / (xs[xs.length - 1] - xs[0] || 1)) * (W - L - R);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
+  const tf = timeFmt ?? ((t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">
+    ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">${esc(fmt(v))}</text>`).join("")}
+    ${baseline !== null ? `<line x1="${L}" x2="${W - R}" y1="${y(baseline)}" y2="${y(baseline)}" stroke="var(--text-secondary)" stroke-dasharray="3 4" stroke-width="1"/>` : ""}
+    <text x="${L}" y="${H - 4}" fill="var(--text-secondary)" font-size="11">${esc(tf(xs[0]))}</text>
+    <text x="${W - R}" y="${H - 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">${esc(tf(xs[xs.length - 1]))}</text>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-width="1" visibility="hidden"/>
+    <circle class="mk" r="4" fill="${color}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>
+    <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>
+  </svg><div class="tip"></div>`;
+  const svg = $("svg", el), tip = $(".tip", el), xh = $(".xh", el), mk = $(".mk", el);
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    let best = 0;
+    for (let i = 1; i < points.length; i++) if (Math.abs(x(points[i][0]) - px) < Math.abs(x(points[best][0]) - px)) best = i;
+    const [t, v] = points[best];
+    xh.setAttribute("x1", x(t)); xh.setAttribute("x2", x(t)); xh.setAttribute("visibility", "visible");
+    mk.setAttribute("cx", x(t)); mk.setAttribute("cy", y(v)); mk.setAttribute("visibility", "visible");
+    tip.style.display = "block"; tip.style.left = `${(x(t) / W) * r.width}px`; tip.style.top = `${(y(v) / H) * r.height}px`;
+    tip.innerHTML = `<b>${esc(fmt(v))}</b> <span class="muted">${esc(tf(t))}</span>`;
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); mk.setAttribute("visibility", "hidden"); });
+}
+
+// ---------------- candle chart (green up, red down; hover shows open/high/low/close) ----------------
+function candleChart(el, candles, { fmt = usd, height = 260, baseline = null, timeFmt } = {}) {
+  candles = candles.map((c) => {
+    const close = Number(c.c), open = c.o != null ? Number(c.o) : close;
+    return { t: c.t, o: open, c: close, h: Math.max(c.h != null ? Number(c.h) : -Infinity, open, close), l: Math.min(c.l != null ? Number(c.l) : Infinity, open, close) };
+  }).filter((c) => Number.isFinite(c.c));
+  if (candles.length < 2) { el.innerHTML = `<div class="empty">Not enough data yet: the chart fills in as the agent runs.</div>`; return; }
+  let lo = Math.min(...candles.map((c) => c.l), baseline ?? Infinity), hi = Math.max(...candles.map((c) => c.h), baseline ?? -Infinity);
+  if (lo === hi) { lo -= Math.abs(lo) * 0.01 || 1; hi += Math.abs(hi) * 0.01 || 1; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const longest = Math.max(...[0, 1, 2, 3].map((i) => String(fmt(lo + ((hi - lo) * i) / 3)).length));
+  const W = Math.max(320, el.clientWidth || 800), H = height, L = Math.max(48, longest * 6.6 + 12), R = 12, T = 10, B = 24;
+  const n = candles.length, step = (W - L - R) / n, bw = Math.max(2, Math.min(14, step * 0.62));
+  const x = (i) => L + step * (i + 0.5);
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
+  const tf = timeFmt ?? ((t) => new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }));
+  const body = candles.map((c, i) => {
+    const up = c.c >= c.o, col = up ? "var(--good)" : "var(--critical)";
+    const top = y(Math.max(c.o, c.c)), h = Math.max(1.5, Math.abs(y(c.o) - y(c.c)));
+    return `<line x1="${x(i)}" x2="${x(i)}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="1.2"/><rect x="${(x(i) - bw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${col}"/>`;
+  }).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Candle chart">
+    ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">${esc(fmt(v))}</text>`).join("")}
+    ${baseline !== null ? `<line x1="${L}" x2="${W - R}" y1="${y(baseline)}" y2="${y(baseline)}" stroke="var(--text-secondary)" stroke-dasharray="3 4" stroke-width="1"/>` : ""}
+    <text x="${L}" y="${H - 4}" fill="var(--text-secondary)" font-size="11">${esc(tf(candles[0].t))}</text>
+    <text x="${W - R}" y="${H - 4}" fill="var(--text-secondary)" font-size="11" text-anchor="end">${esc(tf(candles[n - 1].t))}</text>
+    <rect class="hl" y="${T}" height="${H - T - B}" fill="var(--text-secondary)" fill-opacity=".12" visibility="hidden"/>
+    ${body}
+    <rect x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>
+  </svg><div class="tip"></div>`;
+  const svg = $("svg", el), tip = $(".tip", el), hl = $(".hl", el);
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.min(n - 1, Math.max(0, Math.floor((((e.clientX - r.left) / r.width) * W - L) / step)));
+    const c = candles[i], up = c.c >= c.o;
+    hl.setAttribute("x", x(i) - step / 2); hl.setAttribute("width", step); hl.setAttribute("visibility", "visible");
+    tip.style.display = "block"; tip.style.left = `${(x(i) / W) * r.width}px`; tip.style.top = `${(y(c.h) / H) * r.height}px`;
+    tip.innerHTML = `<div class="muted">${esc(tf(c.t))}</div>O ${esc(fmt(c.o))} · H ${esc(fmt(c.h))}<br>L ${esc(fmt(c.l))} · C <b class="${up ? "up" : "down"}">${esc(fmt(c.c))}</b>`;
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; hl.setAttribute("visibility", "hidden"); });
+}
+// ---------------- candles / line toggle (candles by default, choice remembered) ----------------
+let chartMode = (() => { try { return localStorage.getItem("st-chart") === "line" ? "line" : "candles"; } catch { return "candles"; } })();
+const CT_ICON = {
+  candles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v4M7 15v6M17 3v3M17 14v7"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="6" width="4" height="8" rx="1"/></svg>`,
+  line: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/></svg>`,
+};
+// coin values: market cap (default) or price
+let valueMode = (() => { try { return localStorage.getItem("st-val") === "price" ? "price" : "mcap"; } catch { return "mcap"; } })();
+function ctoggleHtml() {
+  return `<div class="ctoggle" role="group" aria-label="Chart style">${["candles", "line"].map((m) => `<button type="button" data-mode="${m}" aria-pressed="${chartMode === m}">${CT_ICON[m]}${m === "candles" ? "Candles" : "Line"}</button>`).join("")}</div>`;
+}
+function vtoggleHtml() {
+  return `<div class="ctoggle" role="group" aria-label="Show market cap or price">${[["mcap", "MCap"], ["price", "Price"]].map(([m, l]) => `<button type="button" data-val="${m}" aria-pressed="${valueMode === m}">${l}</button>`).join("")}</div>`;
+}
+function fillToggles() {
+  document.querySelectorAll("[data-ctoggle]").forEach((el) => (el.innerHTML = ctoggleHtml()));
+  document.querySelectorAll("[data-vtoggle]").forEach((el) => (el.innerHTML = vtoggleHtml()));
+}
+/** draw a price/equity chart in the current mode; `points` are [time, value], `candles` OHLC (built from points when left out) */
+function modeChart(el, { points, candles, ...opts }) {
+  if (!el) return;
+  el._chart = { points, candles, ...opts };
+  if (chartMode === "line") lineChart(el, points ?? candles.map((c) => [c.t, Number(c.c)]), opts);
+  else candleChart(el, candles ?? toCandles(points), opts);
+}
+document.addEventListener("click", (e) => {
+  const v = e.target.closest?.(".ctoggle button[data-val]");
+  if (v) {
+    if (v.dataset.val === valueMode) return;
+    valueMode = v.dataset.val;
+    try { localStorage.setItem("st-val", valueMode); } catch {}
+    fillToggles(); paintCoinValue();
+    return;
+  }
+  const b = e.target.closest?.(".ctoggle button[data-mode]");
+  if (!b || b.dataset.mode === chartMode) return;
+  chartMode = b.dataset.mode;
+  try { localStorage.setItem("st-chart", chartMode); } catch {}
+  fillToggles();
+  document.querySelectorAll(".chart").forEach((el) => el._chart && modeChart(el, el._chart));
+  const n = $("#eqNote"); if (n) n.textContent = eqNoteText();
+});
+const eqNoteText = () => `${chartMode === "line" ? "wallet balance" : "wallet balance candles"} · dashed line = where we started`;
+/** turn [time, value] points into OHLC candles, about 48 of them over the whole span */
+function toCandles(points) {
+  if (points.length < 2) return [];
+  const span = points[points.length - 1][0] - points[0][0];
+  const sizes = [5, 15, 30, 60, 120, 240, 720, 1440].map((m) => m * 60_000);
+  const size = sizes.find((s) => span / s <= 48) ?? sizes[sizes.length - 1];
+  const out = [];
+  for (const [t, v] of points) {
+    const b = Math.floor(t / size) * size;
+    const last = out[out.length - 1];
+    if (last && last.t === b) { last.h = Math.max(last.h, v); last.l = Math.min(last.l, v); last.c = v; }
+    else out.push({ t: b, o: last ? last.c : v, h: Math.max(v, last ? last.c : v), l: Math.min(v, last ? last.c : v), c: v });
+  }
+  return out;
+}
+
+// ---------------- tabs ----------------
+const TABS = { agent: "Live agent", coin: "Check a coin", wallets: "Smart money", settings: "Agent settings" };
+function showTab() {
+  const t = location.hash.slice(1) in TABS ? location.hash.slice(1) : "agent";
+  Object.keys(TABS).forEach((k) => ($(`#tab-${k}`).hidden = k !== t));
+  document.querySelectorAll(".nav a[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === t));
+  $("#crumb").textContent = TABS[t];
+  if (t === "wallets") loadWallets();
+  if (t === "settings") loadSettings();
+  if (t === "agent") loadAgent();
+}
+window.addEventListener("hashchange", showTab);
+
+// paste-a-CA from the top bar (press / to focus)
+$("#topSearch").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const ca = $("#topInput").value.trim();
+  if (!ca) return;
+  $("#caInput").value = ca;
+  $("#caChain").value = "";
+  $("#topInput").value = "";
+  location.hash = "coin";
+  analyze();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) { e.preventDefault(); $("#topInput").focus(); }
+});
+
+// ---------------- small charts ----------------
+/** donut: [{label, value, color}] with a 2px surface gap between segments, legend beside it */
+function donut(el, parts, centerLabel) {
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  const R = 46, r = 32, C = 56;
+  let a0 = -Math.PI / 2;
+  const arcs = total
+    ? parts.filter((p) => p.value > 0).map((p) => {
+        const a1 = a0 + (p.value / total) * Math.PI * 2;
+        const big = a1 - a0 > Math.PI ? 1 : 0;
+        const pt = (rad, a) => `${(C + rad * Math.cos(a)).toFixed(2)},${(C + rad * Math.sin(a)).toFixed(2)}`;
+        const d = a1 - a0 >= Math.PI * 2 - 1e-6
+          ? `M${C - R},${C}a${R},${R} 0 1,0 ${R * 2},0a${R},${R} 0 1,0 ${-R * 2},0M${C - r},${C}a${r},${r} 0 1,1 ${r * 2},0a${r},${r} 0 1,1 ${-r * 2},0`
+          : `M${pt(R, a0)}A${R},${R} 0 ${big},1 ${pt(R, a1)}L${pt(r, a1)}A${r},${r} 0 ${big},0 ${pt(r, a0)}Z`;
+        a0 = a1;
+        return `<path d="${d}" fill="${p.color}" stroke="var(--card-bg)" stroke-width="2" fill-rule="evenodd"><title>${esc(p.label)}: ${p.value}</title></path>`;
+      }).join("")
+    : `<circle cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke="var(--surface-3)" stroke-width="${R - r}"/>`;
+  el.innerHTML = `<div class="donut-wrap"><svg viewBox="0 0 112 112" width="112" height="112" role="img" aria-label="${esc(centerLabel)}">${arcs}
+    <text x="${C}" y="${C + 2}" text-anchor="middle" font-size="18" font-weight="650" fill="var(--text-primary)">${total}</text>
+    <text x="${C}" y="${C + 16}" text-anchor="middle" font-size="9" fill="var(--text-secondary)">${esc(centerLabel)}</text></svg>
+    <div class="legend">${parts.map((p) => `<div><i style="background:${p.color}"></i>${esc(p.label)}<b>${p.value}</b></div>`).join("")}</div></div>`;
+}
+
+/** stepped funnel: one area per stage, sloping into the next, hover tooltip per stage */
+function funnelChart(el, stages) {
+  const W = Math.max(320, el.clientWidth || 900), H = 170, n = stages.length, w = W / n;
+  const max = Math.max(1, ...stages.map((s) => s.value));
+  const y = (v) => H - 6 - (v / max) * (H - 16);
+  const shades = [1, 0.72, 0.5, 0.32];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Copy funnel">
+    ${stages.map((s, i) => {
+      const next = stages[i + 1]?.value ?? s.value;
+      const x0 = i * w + (i ? 1 : 0), x1 = (i + 1) * w - 1;
+      return `<path class="seg" data-i="${i}" d="M${x0},${H} L${x0},${y(s.value)} L${x1},${y(next)} L${x1},${H} Z" fill="var(--accent)" fill-opacity="${shades[i] ?? 0.25}"/>`;
+    }).join("")}
+    <line x1="0" x2="${W}" y1="${H - 0.5}" y2="${H - 0.5}" stroke="var(--line)"/>
+  </svg><div class="tip"></div>`;
+  const tip = $(".tip", el), svg = $("svg", el);
+  svg.querySelectorAll(".seg").forEach((p) => {
+    p.addEventListener("pointermove", (e) => {
+      const s = stages[p.dataset.i], r = el.getBoundingClientRect();
+      tip.style.display = "block"; tip.style.left = `${e.clientX - r.left}px`; tip.style.top = `${e.clientY - r.top}px`;
+      tip.innerHTML = `<b>${esc(s.label)}</b>: ${s.value}${s.note ? `<div class="muted">${esc(s.note)}</div>` : ""}`;
+    });
+    p.addEventListener("pointerleave", () => (tip.style.display = "none"));
+  });
+}
+
+const bars = (rows, { fmt = (v) => v, tone } = {}) => {
+  if (!rows.length) return `<div class="empty">Nothing yet.</div>`;
+  const max = Math.max(...rows.map((r) => Math.abs(r.value)), 1e-9);
+  return rows.map((r) => `<div class="bar-row"><div class="top"><span>${r.label}</span><span class="${tone ? cls(r.value) : ""}">${fmt(r.value)}</span></div><div class="track ${tone ? (r.value >= 0 ? "good" : "bad") : ""}"><i style="width:${Math.max(3, (Math.abs(r.value) / max) * 100)}%"></i></div>${r.note ? `<div class="reason">${r.note}</div>` : ""}</div>`).join("");
+};
+
+// ---------------- live agent ----------------
+let agentState = null, lastTrades = [], lastSignals = [];
+const MORE = { trades: false, signals: false };
+async function loadAgent() {
+  try {
+    const [st, trades, signals] = await Promise.all([api("/api/agent"), api("/api/agent/trades?limit=200"), api("/api/agent/signals?limit=200")]);
+    agentState = st; lastTrades = trades.items; lastSignals = signals.items;
+    renderFeed(st);
+    renderHead(st);
+    renderBanner(st, signals.items);
+    renderKpis(st);
+    renderEquity(st);
+    renderSources(signals.items);
+    renderCoins(st, trades.items);
+    renderOutcomes(st);
+    renderFunnel(signals.items, trades.items);
+    renderOpen(st);
+    renderTrades(trades.items);
+    renderSignals(signals.items);
+  } catch (e) {
+    $("#agentVerdict").innerHTML = `<div class="banner"><span class="err">${esc(e.message)}</span></div>`;
+    renderFeed(null);
+  }
+}
+function renderFeed(st) {
+  const on = st && st.running && st.feed?.connected;
+  $("#feedDot").className = `dot ${on ? "on" : "off"}`;
+  $("#feedTxt").textContent = !st ? "agent offline" : on ? `Live · ${st.feed.wallets} wallets · ${st.feed.avgLagSec ?? "–"}s lag` : st.running ? "feed reconnecting" : "agent offline";
+}
+function renderHead(st) {
+  const on = st.running && st.feed?.connected;
+  $("#agentState").outerHTML = `<span class="pill ${on ? "good" : "bad"}" id="agentState"><span class="i">●</span>${on ? "live" : "offline"}</span>`;
+  $("#agentSub").textContent = `${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · paper account since ${new Date(st.startedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+}
+/** the plain-English bucket a skip reason falls into */
+function skipCategory(r) {
+  r = String(r ?? "").toLowerCase();
+  const rules = [["liquidity", "liquidity too thin"], ["safety", "failed the rug check"], ["scorecard", "scorecard too weak"], ["already holding", "already holding the coin"], ["open positions", "position limit reached"], ["leader's buy", "leader's buy too small"], ["closed this coin", "re-entry cooldown"], ["slippage", "slippage too high"], ["market cap", "market cap too high"], ["no coingecko price", "no price yet"], ["paused", "agent paused"], ["cash", "out of paper money"], ["copy sells", "copy sells off"], ["sold only", "leader's sell too small"]];
+  return rules.find(([k]) => r.includes(k))?.[1] ?? "other checks";
+}
+// Agent recap: panther mood by how the paper wallet is doing, plus meters
+const AGENT_MOODS = {
+  sleeping: { word: "Offline", line: "The agent is napping. Back soon.", color: "var(--text-secondary)", badge: "💤" },
+  hunting:  { word: "Hunting", line: "Watching smart money, waiting for a clean entry.", color: "var(--accent)", badge: "🎯" },
+  hyped:    { word: "Printing", line: "The bags are up. Smart money is cooking.", color: "var(--good)", badge: "🔥" },
+  curious:  { word: "Chopping", line: "Up a bit, down a bit. Still in the game.", color: "var(--warning)", badge: "👀" },
+  wary:     { word: "Down a bit", line: "Red for now. Cutting losers, holding the rest.", color: "var(--critical)", badge: "⚠️" },
+  rekt:     { word: "Down bad", line: "Rough run. Stop-losses are doing their job.", color: "var(--critical)", badge: "🩸" },
+};
+function agentMood(st) {
+  if (!(st.running && st.feed?.connected)) return "sleeping";
+  const p = st.totalPnlPct ?? 0, traded = (st.wins ?? 0) + (st.losses ?? 0) + (st.open?.length ?? 0);
+  if (!traded) return "hunting";
+  return p >= 5 ? "hyped" : p <= -10 ? "rekt" : p <= -2 ? "wary" : "curious";
+}
+function renderBanner(st, signals) {
+  const buys = signals.filter((s) => s.side === "buy");
+  const copied = buys.filter((s) => s.action === "copied").length;
+  const skipped = buys.filter((s) => s.action === "skipped");
+  const reasons = {};
+  for (const s of skipped) { const k = skipCategory(s.reason); reasons[k] = (reasons[k] ?? 0) + 1; }
+  const top = Object.entries(reasons).sort((a, b) => b[1] - a[1])[0];
+  const key = agentMood(st), m = AGENT_MOODS[key];
+  const p = st.totalPnlPct, wr = st.winRatePct, lag = st.feed?.avgLagSec;
+  const ret = p == null ? [0, ""] : p >= 10 ? [4, "good"] : p >= 2 ? [3, "good"] : p > -2 ? [2, "warning"] : [1, "critical"];
+  const win = wr == null ? [0, ""] : wr >= 60 ? [4, "good"] : wr >= 45 ? [3, "good"] : wr >= 30 ? [2, "warning"] : [1, "critical"];
+  const spd = lag == null ? [0, ""] : lag <= 2 ? [4, "good"] : lag <= 5 ? [3, "good"] : lag <= 10 ? [2, "warning"] : [1, "critical"];
+  const ape = buys.length ? Math.round((copied / buys.length) * 100) : null;
+  $("#agentVerdict").innerHTML = `<div class="verdict" style="--mood:${m.color}">
+    ${moodTile(key, `SmartThugs panther: ${m.word.toLowerCase()}`, m.badge)}
+    <div>
+      <div class="vhead"><span class="vword">${m.word}</span><span class="vline">${esc(m.line)}</span></div>
+      <div class="meters" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        ${meterBar("Returns", pct(p), ...ret)}
+        ${meterBar("Win rate", wr == null ? "no closes yet" : `${wr}%`, ...win)}
+        ${meterBar("Copy speed", lag == null ? "–" : `${lag}s`, ...spd, "from the smart wallet's buy to our copy")}
+        ${meterBar("Aped in", buys.length ? `${copied} of ${buys.length}` : "–", ape == null ? 0 : Math.max(1, Math.round(ape / 25)), "accent", "how many smart money buys passed our checks")}
+      </div>
+      <div class="vline">Following <b>${st.feed?.wallets ?? "–"}</b> smart wallets live${top ? ` · skipped most for: <b>${esc(top[0])}</b>` : buys.length ? "" : " · waiting for the first buy"}</div>
+    </div>
+  </div>`;
+}
+function renderKpis(st) {
+  $("#kEquity").textContent = usd(st.equityUsd, 2);
+  $("#kEquityDelta").innerHTML = `<span class="${cls(st.totalPnlUsd)}">${st.totalPnlUsd >= 0 ? "▲" : "▼"} ${signed(st.totalPnlUsd)} (${pct(st.totalPnlPct)})</span> <span class="muted">vs ${usd(st.startingBalanceUsd)} start</span>`;
+  $("#kCash").textContent = usd(st.cashUsd, 2);
+  $("#kFees").textContent = usd(st.feesPaidUsd, 2);
+  $("#kRealized").innerHTML = `<span class="${cls(st.realizedPnlUsd)}">${signed(st.realizedPnlUsd)}</span>`;
+  $("#kLag").textContent = st.feed?.avgLagSec != null ? `${st.feed.avgLagSec}s` : "–";
+}
+function renderEquity(st) {
+  const pts = (st.equityHistory ?? []).map(([t, v]) => [Date.parse(t), v]);
+  pts.push([Date.parse(st.updatedAt), st.equityUsd]);
+  $("#eqNote").textContent = eqNoteText();
+  fillToggles();
+  modeChart($("#eqChart"), { points: pts, baseline: st.startingBalanceUsd, fmt: (v) => usd(v, 2), height: 300 });
+}
+function renderSources(signals) {
+  const by = {};
+  for (const s of signals.filter((x) => x.side === "buy")) { const w = (by[s.wallet] ??= { n: 0, c: 0 }); w.n++; if (s.action === "copied") w.c++; }
+  const rows = Object.entries(by).sort((a, b) => b[1].n - a[1].n).slice(0, 5)
+    .map(([w, x]) => ({ label: `<a class="mono" href="${SOLSCAN.acct(w)}" target="_blank" rel="noopener">${esc(short(w))}</a>`, value: x.n, note: `${x.c} copied` }));
+  $("#sources").innerHTML = bars(rows, { fmt: (v) => `${v} buys` });
+}
+function renderCoins(st, trades) {
+  const by = {};
+  for (const t of trades) if (t.side === "sell") by[t.symbol ?? short(t.mint)] = (by[t.symbol ?? short(t.mint)] ?? 0) + (t.pnlUsd ?? 0);
+  for (const p of st.open) by[p.symbol ?? short(p.mint)] = (by[p.symbol ?? short(p.mint)] ?? 0) + (p.unrealizedPnlUsd ?? 0);
+  const rows = Object.entries(by).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5).map(([k, v]) => ({ label: `<b>${esc(k)}</b>`, value: v }));
+  $("#coinsTraded").innerHTML = bars(rows, { fmt: signed, tone: true });
+}
+function renderOutcomes(st) {
+  $("#winRate").textContent = st.winRatePct != null ? `${st.winRatePct}% win rate` : "";
+  donut($("#outcomes"), [
+    { label: "Won", value: st.wins ?? 0, color: "var(--good)" },
+    { label: "Lost", value: st.losses ?? 0, color: "var(--critical)" },
+    { label: "Still holding", value: st.open.length, color: "var(--accent)" },
+  ], "positions");
+}
+function renderFunnel(signals, trades) {
+  const buys = signals.filter((s) => s.side === "buy");
+  const checked = buys.filter((s) => s.action === "copied" || s.scorecard);
+  const copied = buys.filter((s) => s.action === "copied");
+  const ids = new Set(copied.map((s) => s.positionId));
+  const won = trades.filter((t) => t.side === "sell" && t.closed && ids.has(t.positionId) && t.positionPnlUsd > 0).length;
+  const stages = [
+    { label: "Smart money buys", value: buys.length, note: "by the wallets we follow" },
+    { label: "Checked", value: checked.length, note: "passed the size, cash and position limits" },
+    { label: "Aped in", value: copied.length, note: "passed safety, scorecard and liquidity" },
+    { label: "Took profit", value: won, note: "of the copied trades" },
+  ];
+  $("#funnelNote").textContent = `last ${buys.length} buy signals`;
+  $("#funnelHead").innerHTML = stages.map((s, i) => {
+    const prev = stages[i - 1]?.value;
+    const rate = i && prev ? `${Math.round((s.value / prev) * 100)}% of previous` : "&nbsp;";
+    return `<div><div class="l">${s.label}</div><div class="v">${s.value}</div><div class="d">${rate}</div></div>`;
+  }).join("");
+  funnelChart($("#funnelChart"), stages);
+}
+function renderOpen(st) {
+  $("#openList").innerHTML = st.open.length
+    ? st.open.map((p) => `<div class="list-row"><div class="main"><a href="#coin" data-ca="${esc(p.mint)}"><b>${esc(p.symbol ?? short(p.mint))}</b></a> <span class="muted small">${ago(p.openedAt)}</span>
+        <div class="reason">${usd(p.costUsd)} in · now ${usd(p.valueUsd)} · ${pill(p.scorecard, p.scorecard)}</div></div>
+        <div class="amt ${cls(p.unrealizedPnlUsd)}">${signed(p.unrealizedPnlUsd)}<div class="reason ${cls(p.changePct)}">${pct(p.changePct)}</div></div></div>`).join("")
+    : `<div class="empty">No bags right now. Waiting for smart money to buy a coin that passes the checks.</div>`;
+}
+function renderTrades(items) {
+  const list = items.slice(0, MORE.trades ? 30 : 5);
+  $("#tradesList").innerHTML = list.length
+    ? list.map((t) => `<div class="list-row"><div>${t.side === "buy" ? pill("pass", "BUY") : pill(t.pnlUsd >= 0 ? "pass" : "fail", "SELL")}</div>
+        <div class="main"><b>${esc(t.symbol ?? short(t.mint))}</b> <span class="muted small">${ago(t.at)}</span><div class="reason">${esc(t.reason)}</div>${tradeDetails(t)}</div>
+        <div class="amt">${t.side === "buy" ? usd(t.sizeUsd) : `${usd(t.proceedsUsd)}<div class="reason ${cls(t.pnlUsd)}">${signed(t.pnlUsd)}</div>`}</div></div>`).join("")
+    : `<div class="empty">No trades yet.</div>`;
+}
+function renderSignals(items) {
+  const list = items.slice(0, MORE.signals ? 30 : 5);
+  $("#signalsList").innerHTML = list.length
+    ? list.map((s) => `<div class="list-row"><div>${s.action === "copied" ? pill("pass", "copied") : pill("", "skipped")}</div>
+        <div class="main"><b>${esc(s.symbol ?? short(s.mint))}</b> <span class="muted small">${s.side} by <a class="mono" href="${SOLSCAN.acct(s.wallet)}" target="_blank" rel="noopener">${esc(short(s.wallet))}</a> · ${ago(s.at)}</span>
+        <div class="reason">${esc(s.action === "copied" ? `passed the checks${s.scorecard ? ` (scorecard ${s.scorecard.overall})` : ""}` : s.reason)}</div></div>
+        <div class="amt">${s.leaderUsd != null ? usd(Math.abs(s.leaderUsd)) : ""}</div></div>`).join("")
+    : `<div class="empty">No moves yet. They show up the second a smart wallet trades.</div>`;
+}
+document.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", () => {
+  const k = b.dataset.more; MORE[k] = !MORE[k]; b.textContent = MORE[k] ? "View less" : "View more";
+  k === "trades" ? renderTrades(lastTrades) : renderSignals(lastSignals);
+}));
+$("#exportBtn").addEventListener("click", () => {
+  const cols = ["at", "side", "symbol", "mint", "sizeUsd", "proceedsUsd", "pnlUsd", "priceUsd", "fillPriceUsd", "slippageBps", "feeUsd", "reason", "priceSource"];
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...lastTrades.map((t) => cols.map((c) => q(t[c])).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `smartthugs-paper-trades-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-ca]");
+  if (!a) return;
+  e.preventDefault();
+  $("#caInput").value = a.dataset.ca;
+  $("#caChain").value = "solana";
+  location.hash = "coin";
+  analyze();
+});
+
+// ---------------- coin report ----------------
+let lastAnalysis = null;
+$("#caForm").addEventListener("submit", (e) => { e.preventDefault(); analyze(); });
+async function analyze() {
+  const ca = $("#caInput").value.trim();
+  if (!ca) return;
+  const chain = $("#caChain").value;
+  $("#caBtn").disabled = true;
+  $("#caMsg").innerHTML = `<span class="spinner"></span> Reading CoinGecko on-chain data…`;
+  $("#caOut").innerHTML = "";
+  try {
+    const a = await api(`/api/analyze?ca=${encodeURIComponent(ca)}${chain ? `&chain=${chain}` : ""}`);
+    lastAnalysis = a;
+    $("#caMsg").textContent = "";
+    renderAnalysis(a);
+  } catch (e) {
+    $("#caMsg").innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  } finally {
+    $("#caBtn").disabled = false;
+  }
+}
+// ---------------- scorecard verdict: panther mood image + meters ----------------
+// Mood art lives in web/brand/mood-<name>.png (512x512). Until a file exists the logo stands in, tinted by mood.
+const MOODS = {
+  hyped:   { word: "Looks bullish", line: "Smart money is in and the chart is running.", color: "var(--good)", badge: "🔥" },
+  curious: { word: "Mid", line: "Some good, some bad. DYOR.", color: "var(--warning)", badge: "👀" },
+  wary:    { word: "Looks weak", line: "Not much going for it right now.", color: "var(--critical)", badge: "⚠️" },
+  danger:  { word: "Rug risk", line: "Red flags on the contract. Stay away.", color: "var(--critical)", badge: "⛔" },
+};
+const moodOf = (sc) => (sc.safety.level === "fail" ? "danger" : sc.overall === "strong" ? "hyped" : sc.overall === "weak" ? "wary" : "curious");
+// filled segments (of 4) and status colour per level; the level name is always printed beside it
+const METER = {
+  safety: { pass: [4, "good"], partial: [3, "warning"], caution: [2, "warning"], fail: [1, "critical"], unknown: [0, ""] },
+  smartMoney: { strong: [4, "good"], some: [2, "warning"], none: [1, "critical"], unknown: [0, ""] },
+  momentum: { up: [4, "good"], flat: [2, "warning"], down: [1, "critical"], unknown: [0, ""] },
+};
+function meterBar(name, valueText, n, tone, title = "") {
+  return `<div class="meter" style="--mc:var(--${tone || "text-secondary"})" title="${esc(title)}">
+    <div class="ml"><span>${name}</span><b>${esc(valueText)}</b></div>
+    <div class="bar" role="meter" aria-label="${name}: ${esc(valueText)}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div></div>`;
+}
+function meterHtml(name, key, part) {
+  const [n, tone] = METER[key][part.level] ?? [0, ""];
+  return meterBar(name, part.level, n, tone, part.reasons.join(" · "));
+}
+// mood art in web/brand/mood-<file>.jpg; moods without their own art yet borrow the closest one
+const MOOD_IMG = { hyped: "hyped", curious: "curious", wary: "wary", danger: "danger", hunting: "hunting", rekt: "wary", sleeping: "hunting" };
+const moodTile = (key, alt, badge) => `<div class="mood placeholder" data-mood="${key}"><img src="/brand/mood-${MOOD_IMG[key] ?? "hunting"}.jpg" alt="${esc(alt)}" onload="this.parentNode.classList.remove('placeholder')" onerror="this.onerror=null;this.src='/brand/smartthugs-dark-192.png'"><span class="badge" aria-hidden="true">${badge}</span></div>`;
+function verdictHtml(sc, summary) {
+  const key = moodOf(sc), m = MOODS[key];
+  return `<div class="verdict" style="--mood:${m.color}">
+    ${moodTile(key, `SmartThugs panther: ${m.word.toLowerCase()}`, m.badge)}
+    <div>
+      <div class="vhead"><span class="vword">${m.word}</span><span class="vline">${esc(m.line)}</span></div>
+      <div class="meters">${meterHtml("Rug check", "safety", sc.safety)}${meterHtml("Smart money", "smartMoney", sc.smartMoney)}${meterHtml("Momentum", "momentum", sc.momentum)}</div>
+      ${summary ? `<details><summary>Why</summary><div style="margin-top:6px">${esc(summary)}</div></details>` : ""}
+      <div class="small muted" style="margin-top:6px">${esc(sc.note)}</div>
+    </div>
+  </div>`;
+}
+/** circulating (or fully diluted) supply = market cap / price, so the chart can be shown as market cap */
+const supplyOf = (t) => (t?.marketCapUsd > 0 && t?.priceUsd > 0 ? t.marketCapUsd / t.priceUsd : null);
+let currentCoin = null;
+function paintCoinValue() {
+  const a = currentCoin, big = $("#coinBig");
+  if (!a || !big) return;
+  const t = a.token, sup = supplyOf(t), mc = valueMode === "mcap" && sup;
+  const capName = t.marketCapIsFdv ? "FDV" : "MC";
+  big.textContent = mc ? `${usd(t.marketCapUsd)} ${capName}` : price(t.priceUsd);
+  $("#coinAlt").textContent = mc ? `price ${price(t.priceUsd)}` : sup ? `${capName.toLowerCase() === "mc" ? "market cap" : "FDV"} ${usd(t.marketCapUsd)}` : "";
+  if (!a.chart) return;
+  const k = mc ? sup : 1;
+  modeChart($("#coinChart"), {
+    candles: a.chart.candles.map((c) => ({ t: c.t * 1000, o: c.o != null ? c.o * k : null, h: c.h != null ? c.h * k : null, l: c.l != null ? c.l * k : null, c: c.c * k })),
+    fmt: mc ? (v) => usd(v) : price, height: 240,
+  });
+}
+// ---------------- coin page: wallets to copy (top profit / early entry) ----------------
+let walletTab = "profit", earlyData = null, earlyState = null, wShowAll = false, earlyTimer = null;
+const WSHOW = 10;
+const isSol = (a) => a?.chain === "solana";
+const caOf = (a) => a?.ca ?? a?.token?.address;
+function walletLinks(addr, explorer) {
+  const sol = isSol(currentCoin);
+  return `<span class="wlinks">${sol ? `<a href="https://gmgn.ai/sol/address/${encodeURIComponent(addr)}" target="_blank" rel="noopener" title="Open on GMGN">GMGN</a>` : explorer ? `<a href="${esc(explorer)}" target="_blank" rel="noopener">Explorer</a>` : ""}<button type="button" class="copy" data-copy="${esc(addr)}" title="Copy address">Copy</button></span>`;
+}
+function walletRow(rank, addr, right, note, explorer, tags = "") {
+  const href = isSol(currentCoin) ? SOLSCAN.acct(addr) : explorer;
+  return `<div class="list-row wrow"><div class="wrank">${rank}</div><div class="main">
+    <div class="wtop">${href ? `<a class="mono" href="${esc(href)}" target="_blank" rel="noopener">${esc(short(addr))}</a>` : `<span class="mono">${esc(short(addr))}</span>`}${tags}${walletLinks(addr, explorer)}</div>
+    <div class="reason">${note}</div></div><div class="amt">${right}</div></div>`;
+}
+function currentWalletList() {
+  if (walletTab === "profit") return (currentCoin?.topTraders ?? []).filter((x) => !x.likelyBot).map((x) => x.address);
+  return (earlyData?.wallets ?? []).map((w) => w.address);
+}
+function renderWallets() {
+  const a = currentCoin, box = $("#wList");
+  if (!a || !box) return;
+  document.querySelectorAll("[data-wtab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wtab === walletTab)));
+  const more = (n) => (n > WSHOW ? `<button class="btn ghost wmore" type="button" id="wMore">${wShowAll ? "Show less" : `Show all ${n}`}</button>` : "");
+  if (walletTab === "profit") {
+    const traders = (a.topTraders ?? []).filter((x) => !x.likelyBot);
+    if (!traders.length) { box.innerHTML = `<div class="empty">CoinGecko has no top-trader list for this coin.</div>`; return; }
+    const bots = a.topTradersStats?.likelyBots;
+    box.innerHTML = `<div class="reason" style="margin:8px 0 2px">Ranked by profit taken on this coin${bots ? ` · ${bots} bots left out` : ""}</div>` +
+      (wShowAll ? traders : traders.slice(0, WSHOW)).map((x, i) => walletRow(i + 1, x.address,
+        `<span class="${cls(x.realizedPnlUsd)}">${signed(x.realizedPnlUsd)}</span>`,
+        `${x.buys ?? "–"} buys / ${x.sells ?? "–"} sells${x.unrealizedPnlUsd ? ` · holding ${signed(x.unrealizedPnlUsd)}` : ""}`,
+        x.explorer, x.label ? ` <span class="pill">${esc(x.label)}</span>` : "")).join("") + more(traders.length);
+    return;
+  }
+  if (!isSol(a)) { box.innerHTML = `<div class="empty">Early entry wallets are Solana-only for now.</div>`; return; }
+  if (!earlyData) {
+    box.innerHTML = earlyState?.error
+      ? `<div class="empty"><span class="err">${esc(earlyState.error)}</span></div>`
+      : `<div class="empty"><span class="spinner"></span> Reading the launch transactions… the first time for a coin can take up to a minute.</div>`;
+    if (!earlyState) loadEarly(caOf(a));
+    return;
+  }
+  if (!earlyState) loadEarly(caOf(a));
+  const sup = supplyOf(a.token);
+  const pnlBy = new Map((a.topTraders ?? []).map((x) => [x.address, x]));
+  const after = (s) => (s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${(s / 3600).toFixed(1)}h`);
+  const ws = earlyData.wallets ?? [];
+  if (!ws.length) { box.innerHTML = `<div class="empty">No early buyers found in the launch window.</div>`; return; }
+  box.innerHTML = `<div class="reason" style="margin:8px 0 2px">${earlyData.reading ? `<span class="spinner"></span> Still reading (${earlyData.txsRead.toLocaleString("en-US")} transactions so far) · ` : ""}First real buyers after launch (${new Date(earlyData.launchedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })})${earlyData.leftOut ? ` · ${(earlyData.leftOut.snipers ?? 0) + (earlyData.leftOut.bundles ?? 0) + (earlyData.leftOut.bots ?? 0) + (earlyData.leftOut.creator ?? 0) + (earlyData.leftOut.dust ?? 0)} snipers, bots, dev and buys under $5 left out` : ""}</div>` +
+    (wShowAll ? ws : ws.slice(0, WSHOW)).map((w) => {
+      const tt = pnlBy.get(w.address);
+      const mc = w.entryPriceUsd && sup ? usd(w.entryPriceUsd * sup) : null;
+      return walletRow(w.rank, w.address,
+        tt ? `<span class="${cls(tt.realizedPnlUsd)}" title="profit taken (CoinGecko top traders)">${signed(tt.realizedPnlUsd)}</span>` : "",
+        `in ${after(w.secondsAfterLaunch)} after launch${w.firstBuyUsd ? ` · aped ${usd(w.firstBuyUsd, 0)}` : ""}${mc ? ` at ${mc} MC` : ""} · ${w.buys}b / ${w.sells}s`,
+        null);
+    }).join("") + more(ws.length);
+}
+function loadEarly(ca) {
+  clearTimeout(earlyTimer);
+  earlyState = { loading: true };
+  const started = Date.now();
+  const tick = async () => {
+    if (caOf(currentCoin) !== ca) return; // moved on to another coin
+    try {
+      const r = await fetch(`/api/early?ca=${encodeURIComponent(ca)}`, { headers: { accept: "application/json" } });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 202 && Date.now() - started < 4 * 60_000) {
+        if (j.partial?.wallets?.length) { earlyData = { ...j.partial, reading: true }; if (caOf(currentCoin) === ca && walletTab === "early") renderWallets(); }
+        earlyTimer = setTimeout(tick, 2500); return;
+      }
+      if (!r.ok || r.status === 202) throw new Error(j.error || "Couldn't load early buyers — try again later");
+      earlyData = j;
+    } catch (e) { earlyState = { error: e.message }; }
+    if (caOf(currentCoin) === ca && walletTab === "early") renderWallets();
+  };
+  tick();
+}
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest?.("[data-wtab]");
+  if (tab) { walletTab = tab.dataset.wtab; wShowAll = false; renderWallets(); return; }
+  if (e.target.closest?.("#wMore")) { wShowAll = !wShowAll; renderWallets(); return; }
+  const c = e.target.closest?.("button[data-copy], #copyAllBtn");
+  if (!c) return;
+  const text = c.id === "copyAllBtn" ? currentWalletList().join("\n") : c.dataset.copy;
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); } catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  const old = c.textContent; c.textContent = c.id === "copyAllBtn" ? `Copied ${text.split("\n").length}` : "Copied"; c.classList.add("done");
+  setTimeout(() => { c.textContent = old; c.classList.remove("done"); }, 1400);
+});
+function renderAnalysis(a) {
+  const t = a.token, sc = a.scorecard, s = a.safety;
+  const attr = a.source === "dexscreener" ? ATTR.ds : ATTR.cg;
+  const live = (a.smartWallets ?? []).filter((w) => w.liveNow);
+  const traders = (a.topTraders ?? []).filter((x) => !x.likelyBot);
+  const links = a.links ?? {};
+  const age = t.ageHours != null ? `${t.ageIsMinimum ? "at least " : ""}${t.ageHours >= 48 ? `${Math.round(t.ageHours / 24)} days` : `${Math.round(t.ageHours)}h`} old` : "";
+  $("#caOut").innerHTML = `
+  <div class="grid g-coin mt">
+    <div class="stack">
+      <div class="card">
+        <div class="card-h">
+          <div class="coinhead">${t.image ? `<img src="${esc(t.image)}" alt="" referrerpolicy="no-referrer">` : ""}
+            <div><h2 style="font-size:20px;margin:0">${esc(t.name ?? "Unknown")} <span class="muted">$${esc(t.symbol ?? "?")}</span></h2>
+            <div class="muted small">${esc(a.chain)}${t.launchpad ? ` · ${esc(t.launchpad)}` : ""}${age ? ` · ${age}` : ""} · <span class="mono">${esc(short(a.ca))}</span></div></div></div>
+          <div class="row small" style="gap:6px 12px">
+            ${links.geckoterminal ? `<a href="${esc(links.geckoterminal)}" target="_blank" rel="noopener">GeckoTerminal</a>` : ""}
+            ${links.dexscreener ? `<a href="${esc(links.dexscreener)}" target="_blank" rel="noopener">DexScreener</a>` : ""}
+            ${links.website ? `<a href="${esc(links.website)}" target="_blank" rel="noopener nofollow">Website</a>` : ""}
+            ${links.twitter ? `<a href="${esc(links.twitter)}" target="_blank" rel="noopener nofollow">X</a>` : ""}
+          </div>
+        </div>
+        <div class="chart-head"><div class="row" style="align-items:baseline;gap:12px;flex-wrap:wrap"><div class="big" id="coinBig"></div><div class="delta ${cls(t.priceChangePct?.h24)}">${pct(t.priceChangePct?.h24)} 24h</div><span class="muted small" id="coinAlt"></span></div>${supplyOf(t) ? `<span data-vtoggle></span>` : ""}</div>
+        ${a.chart ? `<div class="chart-head" style="margin-top:6px"><span class="muted small">${esc(a.chart.interval)} intervals · ${pct(a.chart.changePct)} over ${Math.round(a.chart.hours)}h</span><span data-ctoggle></span></div><div class="chart" id="coinChart"></div>` : ""}
+        <div class="attr">${attr}</div>
+      </div>
+
+      ${verdictHtml(sc, a.summary)}
+
+      <div class="card" id="reportCard">
+        <div class="card-h"><h2>AI deep dive</h2><span class="ai-tag">AI-written, can be wrong</span></div>
+        <p class="muted small" style="margin:0 0 10px">Reads recent X posts and the project's website, then writes what it is, the narrative, bull and bear case, and catalysts. Takes 10 to 40 seconds.</p>
+        <button class="btn" id="reportBtn" type="button">Get the deep dive</button>
+        <div id="reportOut"></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-h"><h2>Stats</h2></div>
+        <div class="stats">
+          <div class="stat"><div class="l">${t.marketCapIsFdv ? "FDV" : "Market cap"}</div><div class="v">${usd(t.marketCapUsd)}</div></div>
+          <div class="stat"><div class="l">Liquidity</div><div class="v">${usd(t.liquidityUsd)}</div></div>
+          <div class="stat"><div class="l">Volume 24h</div><div class="v">${usd(t.volume24hUsd)}</div></div>
+          <div class="stat"><div class="l">Holders</div><div class="v">${s?.holders != null ? Number(s.holders).toLocaleString("en-US") : "–"}</div></div>
+          <div class="stat"><div class="l">Top 10 hold</div><div class="v">${s?.top10Pct != null ? `${s.top10Pct}%` : "–"}</div></div>
+          <div class="stat"><div class="l">Buys / sells 24h</div><div class="v">${t.txns24h ? `${t.txns24h.buys.toLocaleString("en-US")} / ${t.txns24h.sells.toLocaleString("en-US")}` : "–"}</div></div>
+        </div>
+        ${a.warnings?.length ? `<div class="reason" style="margin-top:10px">⚠ ${a.warnings.map(esc).join(" · ")}</div>` : ""}
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Breakdown</h2>${pill(sc.overall, `setup: ${sc.overall}`)}</div>
+        ${[["Rug check", sc.safety], ["Smart money", sc.smartMoney], ["Momentum", sc.momentum]].map(([n, p]) => `<div class="score-part"><div class="row" style="justify-content:space-between"><b class="small">${n}</b>${pill(p.level, p.level)}</div><ul>${p.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Smart money in it</h2><span class="small muted">${live.length} active</span></div>
+        ${live.length ? live.slice(0, 6).map((w) => `<div class="list-row"><div class="main"><a class="mono" href="${SOLSCAN.acct(w.address)}" target="_blank" rel="noopener">${esc(short(w.address))}</a>${w.ourRank ? ` <span class="muted small">#${w.ourRank}</span>` : ""}<div class="reason">${esc(w.seenAs.join(", "))}</div></div><div class="amt small">${w.ourScore != null ? `score ${w.ourScore}` : ""}</div></div>`).join("") : `<div class="empty">None of our tracked wallets are in it right now${a.topTraders === null ? " (CoinGecko has no top-trader list for this coin)" : ""}.</div>`}
+      </div>
+      <div class="card" id="walletsCard">
+        <div class="card-h"><h2>Wallets to copy</h2><button class="more" type="button" id="copyAllBtn">Copy all</button></div>
+        <div class="ctoggle wtabs" role="tablist" aria-label="Wallet list">
+          <button type="button" role="tab" data-wtab="profit" aria-pressed="true">Top profit</button>
+          <button type="button" role="tab" data-wtab="early" aria-pressed="false">Early entry</button>
+        </div>
+        <div id="wList"></div>
+        <div class="attr">${attr}</div>
+      </div>
+    </div>
+  </div>`;
+  currentCoin = a;
+  walletTab = "profit"; earlyData = null; earlyState = null; wShowAll = false;
+  renderWallets();
+  if (isSol(a)) loadEarly(caOf(a)); // start reading the early buyers now, so the tab is ready when opened
+  fillToggles();
+  paintCoinValue();
+  $("#reportBtn").addEventListener("click", fullReport);
+}
+
+function tradeDetails(t) {
+  const rows = [
+    ["Price (CoinGecko)", `${price(t.priceUsd)} at ${t.priceAt ? new Date(t.priceAt).toLocaleTimeString() : "–"}`],
+    ["Our fill", `${price(t.fillPriceUsd)} (slippage ${(t.slippageBps / 100).toFixed(2)}%)`],
+    ["Fee", usd(t.feeUsd, 2)],
+    ["Price source", t.priceSource],
+  ];
+  if (t.leader) rows.push(["Leader", `<a class="mono" href="${SOLSCAN.acct(t.leader.address)}" target="_blank" rel="noopener">${esc(short(t.leader.address))}</a>${t.leader.rank ? ` · rank #${t.leader.rank}` : ""}${t.leader.score != null ? ` · score ${t.leader.score}` : ""}`]);
+  if (t.leader?.tx) rows.push(["Leader's tx", `<a class="mono" href="${SOLSCAN.tx(t.leader.tx)}" target="_blank" rel="noopener">${esc(short(t.leader.tx))}</a>${t.leader.lagSec != null ? ` · seen ${t.leader.lagSec}s after the block` : ""}`]);
+  if (t.leader?.buyUsd != null) rows.push(["Leader bought", `${usd(t.leader.buyUsd)}${t.leader.priceUsd ? ` at ${price(t.leader.priceUsd)}` : ""}`]);
+  if (t.market) rows.push(["Liquidity / mcap", `${usd(t.market.liquidityUsd)} / ${usd(t.market.marketCapUsd)}`]);
+  if (t.scorecard) rows.push(["Scorecard", `${esc(t.scorecard.overall)}: safety ${esc(t.scorecard.safety)}, smart money ${esc(t.scorecard.smartMoney)}, momentum ${esc(t.scorecard.momentum)}`]);
+  return `<details><summary>Where the numbers come from</summary><dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === "Price source" ? esc(v) : v}</dd>`).join("")}</dl></details>`;
+}
+
+async function fullReport() {
+  const a = lastAnalysis;
+  if (!a) return;
+  $("#reportBtn").disabled = true;
+  $("#reportOut").innerHTML = `<p class="small"><span class="spinner"></span> Reading X posts and the website, then writing…</p>`;
+  try {
+    const r = await api(`/api/report?ca=${encodeURIComponent(a.ca)}&chain=${encodeURIComponent(a.chain)}`);
+    const icon = { good: ["pass", "good"], warn: ["caution", "check"], bad: ["fail", "bad"], info: ["unknown", "info"] };
+    const list = (arr) => (arr?.length ? `<ul class="list">${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted small">Nothing found.</p>`);
+    $("#reportBtn").hidden = true;
+    $("#reportOut").innerHTML = `
+      ${r.whatItIs ? `<h3 class="small muted" style="margin:6px 0 2px">What it is</h3><p style="margin:0">${esc(r.whatItIs)}</p>` : ""}
+      <h3 class="small muted" style="margin:14px 0 4px">Credibility checks <span class="muted">(computed from data)</span></h3>
+      <div class="row" style="gap:6px">${(r.credibility ?? []).map((c) => { const [lv, lb] = icon[c.status] ?? ["unknown", c.status]; return `${pill(lv, c.text)}`; }).join("")}</div>
+      ${r.team?.length ? `<h3 class="small muted" style="margin:14px 0 4px">Team</h3><ul class="list">${r.team.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener nofollow">@${esc(m.handle)}</a> · ${esc(m.role)} <span class="muted">(${esc(m.note)})</span></li>`).join("")}</ul>` : ""}
+      ${r.narrative ? `<h3 class="small muted" style="margin:14px 0 4px">Narrative</h3><p style="margin:0">${esc(r.narrative)}</p>` : ""}
+      <div class="grid two" style="margin-top:14px">
+        <div><h3 class="small up" style="margin:0 0 4px">Bull case</h3>${list(r.bullCase)}</div>
+        <div><h3 class="small down" style="margin:0 0 4px">Bear case</h3>${list(r.bearCase)}</div>
+      </div>
+      ${r.catalysts?.length ? `<h3 class="small muted" style="margin:14px 0 4px">Catalysts</h3>${list(r.catalysts)}` : ""}
+      ${r.sources?.length ? `<p class="small muted" style="margin-top:12px">Posts used: ${r.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">@${esc(s.handle)}</a>`).join(", ")}</p>` : ""}
+      ${r.notes?.length ? `<details style="margin-top:8px"><summary>Notes</summary><ul class="list">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
+      <p class="small muted">${esc(r.disclaimer ?? "Not financial advice.")}</p>
+      <p class="small muted" style="margin:10px 0 0">AI write-up by Claude · X posts found with Grok X Search</p>`;
+  } catch (e) {
+    $("#reportOut").innerHTML = `<p class="err small">${esc(e.message)}</p>`;
+    $("#reportBtn").disabled = false;
+  }
+}
+
+// ---------------- wallets ----------------
+let walletsLoaded = false;
+async function loadWallets() {
+  if (walletsLoaded) return;
+  $("#walletsTbl").innerHTML = `<div class="empty"><span class="spinner"></span></div>`;
+  try {
+    const [w, set] = await Promise.all([api("/api/wallets?limit=100"), api("/api/agent/settings").catch(() => null)]);
+    walletsLoaded = true;
+    const cfg = set?.settings ?? {};
+    const ignore = new Set(cfg.ignoreWallets ?? []);
+    const followed = new Set([
+      ...[...w.wallets].filter((x) => (x.score ?? 0) >= (cfg.minWalletScore ?? 0) && x.stillTrading !== "no").sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, cfg.followTop ?? 0).map((x) => x.address),
+      ...(cfg.followWallets ?? []),
+    ].filter((a) => !ignore.has(a)));
+    $("#walletsNote").textContent = `top ${w.count} by score · list updated ${ago(w.generatedAt)}`;
+    $("#walletsTbl").innerHTML = `<table><thead><tr><th>#</th><th>Wallet</th><th class="num">Score</th><th class="num">PnL</th><th class="num">Winning coins</th><th class="num">Win rate</th><th>Style</th><th>Usual entry</th><th>Last active</th></tr></thead><tbody>${w.wallets
+      .map((x, i) => `<tr class="click" data-i="${i}">
+        <td class="muted">${x.rank ?? i + 1}</td>
+        <td><a class="mono" href="${SOLSCAN.acct(x.address)}" target="_blank" rel="noopener">${esc(short(x.address))}</a> ${followed.has(x.address) ? `<span class="pill"><span class="i" style="color:var(--accent)">●</span> followed</span>` : ""}<div class="reason">${esc(x.group ?? "")}</div></td>
+        <td class="num"><b>${x.score ?? "–"}</b></td>
+        <td class="num ${cls(x.pnlUsd)}">${signed(x.pnlUsd)}</td>
+        <td class="num">${x.winningTokens ?? "–"}${x.winningTokensEarly ? ` <span class="muted small">(${x.winningTokensEarly} early)</span>` : ""}</td>
+        <td class="num">${x.winRate != null ? `${Math.round(x.winRate * 100)}%` : "–"}</td>
+        <td>${esc(x.style ?? "–")}${x.funds ? ` <span class="muted small">· ${esc(x.funds)}</span>` : ""}</td>
+        <td class="small">${esc(x.usualEntryBand ?? "–")}</td>
+        <td class="small">${ago(x.lastActive)}</td></tr>
+        <tr hidden data-d="${i}"><td></td><td colspan="8"><div class="small muted" style="margin-bottom:4px">Won on:</div><div class="row" style="gap:6px">${(x.foundOn ?? []).map((c) => `<span class="pill"><a href="#coin" data-ca="${esc(c.mint)}">$${esc(c.symbol)}</a> ${signed(c.pnlUsd)} · entry ${usd(c.entryMcapUsd)} mcap${c.earlyRank ? ` · buyer #${c.earlyRank}` : ""}</span>`).join("")}</div></td></tr>`)
+      .join("")}</tbody></table>`;
+    $("#walletsTbl").addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const tr = e.target.closest("tr[data-i]");
+      if (tr) { const d = $(`tr[data-d="${tr.dataset.i}"]`, $("#walletsTbl")); d.hidden = !d.hidden; }
+    });
+  } catch (e) {
+    $("#walletsTbl").innerHTML = `<div class="empty err">${esc(e.message)}</div>`;
+  }
+}
+
+// ---------------- settings + Solana wallet sign-in ----------------
+const FIELDS = [
+  ["paused", "Pause the agent", "bool", "Stops new buys; exits still run"],
+  ["followTop", "Wallets to follow", "num", "Top N wallets by score"],
+  ["minWalletScore", "Minimum wallet score", "num", "0 to 100"],
+  ["positionSizeUsd", "Buy size ($)", "num", "Paper money per copied buy"],
+  ["maxOpenPositions", "Max open positions", "num", ""],
+  ["minLeaderBuyUsd", "Smallest buy to copy ($)", "num", "Ignore smaller buys"],
+  ["minScorecard", "Lowest setup to ape", "sel:weak,mixed,strong", "weak, mixed or strong"],
+  ["minLiquidityUsd", "Min liquidity ($)", "num", ""],
+  ["takeProfitPct", "Take-profit (%)", "num", "Sell all at this gain"],
+  ["stopLossPct", "Stop-loss (%)", "num", "Negative, e.g. -35"],
+  ["maxHoldHours", "Max hold (hours)", "num", "0 = no limit"],
+  ["copySells", "Copy sells", "bool", "Sell when the leader sells"],
+  ["copySellMinPct", "Copy sells from (%)", "num", "Of the leader's bag"],
+  ["followWallets", "Extra wallets to follow", "list", "Solana addresses, comma-separated"],
+];
+let current = null;
+async function loadSettings() {
+  try {
+    const r = await api("/api/agent/settings");
+    current = r.settings;
+    $("#setFields").innerHTML = FIELDS.map(([k, label, type, hint]) => {
+      const v = current[k];
+      let input;
+      if (type === "bool") return `<div class="field switch"><input type="checkbox" id="f-${k}" ${v ? "checked" : ""}><label for="f-${k}" style="margin:0;color:var(--text-primary)">${label}</label></div>`;
+      if (type.startsWith("sel:")) input = `<select id="f-${k}">${type.slice(4).split(",").map((o) => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+      else if (type === "list") input = `<input id="f-${k}" class="mono" value="${esc((v ?? []).join(", "))}">`;
+      else input = `<input id="f-${k}" type="number" step="any" value="${esc(v)}">`;
+      return `<div class="field"><label for="f-${k}">${label}</label>${input}${hint ? `<div class="hint">${hint}</div>` : ""}</div>`;
+    }).join("");
+  } catch (e) {
+    $("#setFields").innerHTML = `<div class="err">${esc(e.message)}</div>`;
+  }
+}
+const provider = () => window.phantom?.solana ?? (window.solana?.isPhantom ? window.solana : null);
+let walletAddr = null;
+$("#connectBtn").addEventListener("click", connectWallet);
+async function connectWallet() {
+  const p = provider();
+  if (!p) { window.open("https://phantom.com/download", "_blank", "noopener"); return null; }
+  try {
+    const r = await p.connect();
+    walletAddr = r.publicKey.toString();
+    $("#walletTxt").innerHTML = `Connected: <span class="mono">${esc(short(walletAddr))}</span>`;
+    $("#connectBtn").textContent = short(walletAddr);
+    return walletAddr;
+  } catch { return null; }
+}
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+$("#setForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#setMsg");
+  const changes = {};
+  for (const [k, , type] of FIELDS) {
+    const el = $(`#f-${k}`);
+    if (!el) continue;
+    let v = type === "bool" ? el.checked : type === "list" ? el.value.split(/[\s,]+/).filter(Boolean) : type.startsWith("sel:") ? el.value : Number(el.value);
+    if (JSON.stringify(v) !== JSON.stringify(current?.[k])) changes[k] = v;
+  }
+  if (!Object.keys(changes).length) { msg.innerHTML = `<span class="muted">Nothing changed.</span>`; return; }
+  const addr = walletAddr ?? (await connectWallet());
+  if (!addr) { msg.innerHTML = `<span class="err">Connect Phantom first.</span>`; return; }
+  try {
+    $("#saveBtn").disabled = true;
+    msg.innerHTML = `<span class="spinner"></span> Sign the message in Phantom…`;
+    const n = await api("/api/nonce");
+    const signed = await provider().signMessage(new TextEncoder().encode(n.message), "utf8");
+    const r = await api("/api/agent/settings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: addr, message: n.message, nonce: n.nonce, signature: b64(signed.signature), settings: changes }) });
+    current = r.settings;
+    msg.innerHTML = `<span class="up">Saved: ${esc(r.changed.join(", "))}. The agent uses it within seconds.</span>`;
+    walletsLoaded = false;
+  } catch (e2) {
+    msg.innerHTML = `<span class="err">${esc(e2.message)}</span>`;
+  } finally {
+    $("#saveBtn").disabled = false;
+  }
+});
+
+// ---------------- light / dark ----------------
+$("#themeBtn").addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("st-theme", t); } catch {}
+  const v = $(".bgfx video");
+  if (t === "dark" && v) v.play().catch(() => {});
+});
+
+// ---------------- install as an app (Android / desktop Chrome: real prompt; iPhone: Add to Home Screen steps) ----------------
+(function () {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const dismissed = (() => { try { return Number(localStorage.getItem("st-install-x") || 0) > Date.now(); } catch { return false; } })();
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const bar = $("#installBar");
+  let deferred = null;
+  if (standalone || dismissed) return;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; bar.classList.add("show"); });
+  if (ios) bar.classList.add("show");
+  $("#installBtn").addEventListener("click", async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => null); deferred = null; bar.classList.remove("show"); }
+    else if (ios) $("#iosSheet").classList.add("show");
+  });
+  $("#installX").addEventListener("click", () => { bar.classList.remove("show"); try { localStorage.setItem("st-install-x", String(Date.now() + 14 * 86400_000)); } catch {} });
+  $("#iosOk").addEventListener("click", () => $("#iosSheet").classList.remove("show"));
+  $("#iosSheet").addEventListener("click", (e) => { if (e.target.id === "iosSheet") e.currentTarget.classList.remove("show"); });
+  addEventListener("appinstalled", () => bar.classList.remove("show"));
+})();
+// shorter search hint on phones
+if (matchMedia("(max-width: 720px)").matches) $("#topInput").placeholder = "Paste a CA";
+
+// ---------------- start ----------------
+// /app?ca=<address>#coin (from the home page): open that coin straight away
+const startCa = new URLSearchParams(location.search).get("ca");
+if (startCa) {
+  history.replaceState(null, "", "/app#coin");
+  $("#caInput").value = startCa.trim();
+}
+showTab();
+if (startCa) analyze();
+setInterval(() => { if (!$("#tab-agent").hidden && !document.hidden) loadAgent(); }, 10_000);
+let resizeT;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (agentState && !$("#tab-agent").hidden) { renderEquity(agentState); renderFunnel(lastSignals, lastTrades); } }, 150); });
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+</body>
+</html>

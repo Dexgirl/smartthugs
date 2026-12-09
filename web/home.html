@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmartThugs">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://smartthugs.xyz/">
+<meta property="og:url" content="https://smartthugs.xyz/">
+<title>SmartThugs: copy smart money before the crowd</title>
+<meta name="description" content="SmartThugs is an AI agent that finds smart-money Solana wallets with CoinGecko data, rug-checks every coin they buy, and copy-trades them live with paper money.">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-dark-32.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-light-32.png" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="SmartThugs">
+<meta property="og:description" content="Copy smart money before the crowd. Live paper copy-trading on Solana.">
+<meta property="og:image" content="https://smartthugs.xyz/brand/smartthugs-dark-512.png">
+<style>
+  @font-face { font-family: "Inter"; src: url("/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+  :root {
+    color-scheme: dark;
+    --bg: #000; --card: #0b0b0c; --card-2: #121214; --line: #1f2023; --line-2: #2a2b2f;
+    --text: #f2f2f2; --muted: #9a9a9a; --dim: #6b6b6b;
+    --accent: #338ced; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --violet: #b3a3ff;
+    --radius: 16px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body { margin: 0; color: var(--text); font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 14px; border: 1px solid transparent; cursor: pointer; font-family: inherit; white-space: nowrap; transition: transform .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.white { background: #fff; color: #000; }
+  .btn.dark { background: #1a1a1c; color: var(--text); border-color: var(--line-2); }
+  .btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+  .btn:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.04); }
+  .nav { padding-top: env(safe-area-inset-top); }
+  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 62px; padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  @media (max-width: 720px) { .ca input { font-size: 16px; } }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: -.01em; }
+  .logo img { width: 28px; height: 28px; border-radius: 7px; }
+  .links { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  .links a:hover { color: var(--text); }
+  .nav .right { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 14px; }
+  .nav .right .txt { color: var(--muted); }
+  .nav .right .txt:hover { color: var(--text); }
+
+  /* hero */
+  .hero { position: relative; height: 320vh; }
+  .hero .sticky { position: sticky; top: 62px; height: calc(100vh - 62px); height: calc(100svh - 62px - env(safe-area-inset-top)); min-height: 560px; display: flex; flex-direction: column; overflow: hidden; }
+  .hero .bg { position: absolute; inset: -8% 0; z-index: 0; will-change: transform; background: #000 url("/brand/bg-panther.jpg") center / cover no-repeat; }
+  .hero .bg video { width: 100%; height: 100%; object-fit: cover; opacity: .42; display: block; }
+  .hero .bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 35%, rgba(0,0,0,0), rgba(0,0,0,.6) 70%, #000), linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,.1) 40%, #000 96%); }
+  @media (prefers-reduced-motion: reduce) { .hero .bg video { display: none; } }
+  .stage { position: relative; z-index: 1; flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 0 16px; }
+  .scenes { position: relative; width: min(760px, 92vw); height: 100%; }
+  .scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; will-change: opacity, transform; pointer-events: none; }
+  .scene[data-s="0"] { opacity: 1; pointer-events: auto; }
+  .feed { width: 100%; }
+  .sc-card { width: min(560px, 92vw); background: rgba(12,12,14,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-radius: 20px; padding: 22px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); }
+  .sc-top { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; margin-bottom: 14px; }
+  .sc-top img { width: 84px; height: 84px; border-radius: 16px; object-fit: cover; box-shadow: 0 0 0 1px var(--line-2), 0 0 30px -6px var(--violet); }
+  .sc-k { color: var(--muted); font-size: 14px; }
+  .sc-k .hl, .msg .body .hl { color: #fff; background: rgba(124,92,255,.18); border-radius: 6px; padding: 0 6px; }
+  .sc-w { display: flex; align-items: center; gap: 9px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .sc-w i { width: 10px; height: 10px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 12px var(--warning); }
+  .sc-w.good { color: #3fdc58; } .sc-w.good i { background: var(--good); box-shadow: 0 0 12px var(--good); }
+  .sc-s { color: var(--dim); font-size: 13px; }
+  .sc-m { margin-top: 10px; }
+  .sc-m .ml { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 5px; }
+  .sc-m .ml b { color: var(--text); }
+  .sc-m .bar { height: 7px; border-radius: 4px; background: #222326; overflow: hidden; }
+  .sc-m .bar i { display: block; height: 100%; width: calc(var(--to) * var(--f, 0) * 100%); border-radius: 4px; background: var(--good); }
+  .sc-m .bar.y i { background: var(--warning); }
+  .steps { display: flex; gap: 18px; margin-bottom: 18px; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  .steps span { color: var(--dim); position: relative; padding-bottom: 6px; transition: color .3s ease; }
+  .steps span::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--violet); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+  .steps span.on { color: var(--text); } .steps span.on::after { transform: scaleX(1); }
+  .scrollhint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translate(-50%, 5px); opacity: .5; } }
+  .msg { display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease; }
+  .msg.in { opacity: 1; transform: none; }
+  .msg + .msg { margin-top: 18px; }
+  .msg .av { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; background: #050505; box-shadow: 0 0 0 1px var(--line-2), 0 0 30px -8px var(--mood, var(--accent)); }
+  .msg .av img { width: 100%; height: 100%; object-fit: cover; }
+  .msg .who { display: flex; align-items: baseline; gap: 10px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .msg .who .tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #000; background: var(--violet); border-radius: 4px; padding: 2px 5px; transform: translateY(-3px); }
+  .msg .who time { font-size: 15px; font-weight: 500; color: var(--dim); }
+  .msg .body { font-size: clamp(17px, 1.9vw, 24px); line-height: 1.3; color: #d6d6d6; letter-spacing: -.01em; margin-top: 2px; }
+  .msg .body .hl { color: #fff; background: rgba(124,92,255,.18); border-radius: 6px; padding: 0 6px; }
+  .msg .body .up { color: #3fdc58; } .msg .body .down { color: #ff6b6b; }
+  .msg .meta { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); background: rgba(10,10,12,.7); }
+  .chip.good { color: #3fdc58; border-color: rgba(10,172,35,.45); } .chip.warn { color: var(--warning); border-color: rgba(251,179,21,.45); } .chip.bad { color: #ff6b6b; border-color: rgba(220,60,61,.5); }
+  .heroText { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 44px; }
+  .heroText h1 { margin: 0; font-size: clamp(38px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; max-width: 15ch; }
+  .heroText p { margin: 16px 0 0; color: #c4c4c4; font-size: 17px; max-width: 46ch; }
+  .heroText .ctas { display: flex; gap: 10px; flex: none; }
+
+  /* sections */
+  section { padding: 96px 0 0; }
+  .h2 { margin: 0; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -.03em; font-weight: 700; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 54ch; margin: 14px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 36px; overflow: hidden; }
+  .stat { padding: 22px 24px; border-right: 1px solid var(--line); background: var(--card); }
+  .stat:last-child { border-right: 0; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .stat .v { font-size: 34px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .stat .d { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .attr { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin-top: 14px; font-size: 12px; color: var(--muted); }
+  .credit { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+  .credit img { height: 22px; width: auto; display: block; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+  .live i.off { background: var(--dim); box-shadow: none; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); margin-top: 40px; overflow: hidden; }
+  .fc { border-right: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; }
+  .fc:last-child { border-right: 0; }
+  .fc .pv { height: 300px; padding: 26px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse 80% 70% at 50% 40%, rgba(124,92,255,.07), transparent 70%); }
+  .fc .tx { padding: 22px 26px 26px; }
+  .fc h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .fc p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .mini { width: 100%; max-width: 330px; background: var(--card-2); border: 1px solid var(--line-2); border-radius: 12px; padding: 14px; font-size: 12px; }
+  .mini .row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .mini .row:last-child { border-bottom: 0; }
+  .mini .rk { width: 16px; color: var(--dim); }
+  .mini .ad { font-family: var(--mono); color: var(--accent); }
+  .mini .pn { margin-left: auto; color: #3fdc58; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mini .pill { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .mood { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
+  .mood img { width: 76px; height: 76px; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 1px var(--line-2), 0 0 24px -6px var(--warning); }
+  .mood .w { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 7px; }
+  .mood .w::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+  .meter { margin-top: 8px; }
+  .meter .ml { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+  .meter .ml b { color: var(--text); font-weight: 600; }
+  .meter .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .meter .bar i { height: 5px; border-radius: 3px; background: #26272a; }
+  .meter .bar i.g { background: var(--good); } .meter .bar i.y { background: var(--warning); }
+  .ca { display: flex; gap: 6px; margin-top: 14px; }
+  .ca input { flex: 1; min-width: 0; height: 34px; border-radius: 999px; border: 1px solid var(--line-2); background: #0a0a0b; color: var(--text); padding: 0 14px; font: 12px var(--mono); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 40px; overflow: hidden; }
+  .gc { background: var(--card); display: flex; flex-direction: column; }
+  .gc + .gc { border-left: 1px solid var(--line); }
+  .gc .pv { height: 320px; position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .gc .pv img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+  .gc .pv .over { position: absolute; left: 24px; right: 24px; bottom: 22px; }
+  .gc .tx { padding: 22px 26px 26px; }
+  .gc h3 { margin: 0; font-size: 18px; font-weight: 600; }
+  .gc p { margin: 4px 0 14px; color: var(--muted); font-size: 14px; max-width: 48ch; }
+  .arrow { font-weight: 600; font-size: 14px; }
+  .arrow:hover { color: var(--violet); }
+
+  .cta { margin-top: 96px; border: 1px solid var(--line); border-radius: 24px; padding: 64px 40px; text-align: center; background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(124,92,255,.16), transparent 70%), var(--card); }
+  .cta img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 0 40px -6px rgba(124,92,255,.6); }
+  .cta .h2 { margin-top: 18px; }
+  .cta .btns { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+
+  footer { margin-top: 96px; border-top: 1px solid var(--line); padding: 48px 0 calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); }
+  .fcols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; }
+  .fcols h4 { margin: 0 0 10px; color: var(--text); font-size: 13px; font-weight: 600; }
+  .fcols a { display: block; padding: 3px 0; }
+  .fcols a:hover { color: var(--text); }
+  .fcols a.logo { display: inline-flex; align-items: center; gap: 9px; padding: 0; color: var(--text); }
+  .fbot { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  /* staggered reveals */
+  .reveal .stagger > * { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in .stagger > * { opacity: 1; transform: none; }
+  .reveal.in .stagger > *:nth-child(2) { transition-delay: .12s; } .reveal.in .stagger > *:nth-child(3) { transition-delay: .24s; } .reveal.in .stagger > *:nth-child(4) { transition-delay: .36s; }
+  .reveal .meter .bar i { transform: scaleX(0); transform-origin: left; transition: transform .6s ease; }
+  .reveal.in .meter .bar i { transform: scaleX(1); }
+  .reveal.in .meter .bar i:nth-child(2) { transition-delay: .1s; } .reveal.in .meter .bar i:nth-child(3) { transition-delay: .2s; } .reveal.in .meter .bar i:nth-child(4) { transition-delay: .3s; }
+  .reveal #miniCandles g { transform: scaleY(0); transform-box: fill-box; transform-origin: bottom; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in #miniCandles g { transform: scaleY(1); }
+  .gc .pv img { will-change: transform; transform: scale(1.12); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .msg, .reveal .stagger > *, .reveal .meter .bar i, .reveal #miniCandles g { opacity: 1; transform: none; transition: none; }
+    .hero { height: auto; } .hero .sticky { position: relative; top: 0; height: auto; }
+    .scenes { height: auto; display: grid; gap: 24px; } .scene { position: relative; opacity: 1; }
+    .sc-m .bar i { width: calc(var(--to) * 100%); } .scrollhint { display: none; }
+  }
+  @media (max-width: 900px) {
+    .links, .nav .right .txt { display: none; }
+    .heroText { flex-direction: column; align-items: flex-start; }
+    .stats { grid-template-columns: 1fr 1fr; } .stat:nth-child(2) { border-right: 0; } .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .grid3, .grid2 { grid-template-columns: 1fr; } .fc { border-right: 0; border-bottom: 1px solid var(--line); } .gc + .gc { border-left: 0; border-top: 1px solid var(--line); }
+    .fcols { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="/"><img src="/brand/smartthugs-dark-64.png" alt=""><span>SmartThugs</span></a>
+    <div class="links"><a href="#how">How it works</a><a href="#live">Live stats</a><a href="#wallets">Wallets</a><a href="/terms">Terms</a></div>
+    <div class="right"><a class="txt" href="/app#coin">Check a coin</a><a class="btn white sm" href="/app">Open dashboard</a></div>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="sticky">
+    <div class="bg" aria-hidden="true" data-par="-0.12"><video autoplay muted loop playsinline preload="auto" poster="/brand/bg-panther.jpg" disablepictureinpicture><source src="/brand/bg-panther.mp4" type="video/mp4"></video></div>
+    <div class="stage"><div class="scenes">
+      <div class="scene" data-s="0"><div class="feed" id="feed" aria-live="polite"></div></div>
+      <div class="scene" data-s="1" aria-hidden="true">
+        <div class="sc-card">
+          <div class="sc-top"><img src="/brand/mood-curious.jpg" alt=""><div><div class="sc-k">Checking <span class="hl">$NIO</span> before we ape</div><div class="sc-w"><i></i>Mid</div><div class="sc-s">Some good, some bad. DYOR.</div></div></div>
+          <div class="sc-m"><div class="ml"><span>Rug check</span><b>Pass</b></div><div class="bar g" style="--to:1"><i></i></div></div>
+          <div class="sc-m"><div class="ml"><span>Smart money</span><b>Some</b></div><div class="bar y" style="--to:.5"><i></i></div></div>
+          <div class="sc-m"><div class="ml"><span>Momentum</span><b>Up</b></div><div class="bar g" style="--to:1"><i></i></div></div>
+          <div class="sc-m"><div class="ml"><span>Liquidity</span><b>$48k</b></div><div class="bar g" style="--to:.75"><i></i></div></div>
+        </div>
+      </div>
+      <div class="scene" data-s="2" aria-hidden="true">
+        <div class="sc-card">
+          <div class="sc-top"><img src="/brand/mood-hyped.jpg" alt=""><div><div class="sc-k">Aped <span class="hl">$50</span> into <span class="hl">$NIO</span> at $400k MC</div><div class="sc-w good"><i></i><span id="scPnl">+$0.00</span></div><div class="sc-s">paper money · copied in 1.3s</div></div></div>
+          <svg viewBox="0 0 520 170" width="100%" height="170" aria-hidden="true" id="scCandles"></svg>
+        </div>
+      </div>
+    </div></div>
+    <div class="wrap heroText">
+      <div>
+        <div class="steps" aria-hidden="true"><span data-step="0">01 Find</span><span data-step="1">02 Check</span><span data-step="2">03 Copy</span></div>
+        <h1>Copy smart money before the crowd.</h1>
+        <p>SmartThugs follows the Solana wallets that keep catching winners, rug-checks every coin they buy, and copy-trades them live with paper money. You watch it print, or not, in real time.</p>
+      </div>
+      <div class="ctas"><a class="btn white" href="/app">Open dashboard</a><a class="btn dark" href="#how">How it works</a></div>
+    </div>
+    <div class="scrollhint" aria-hidden="true">scroll</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="live" class="reveal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
+      <h2 class="h2">The agent, live.</h2>
+      <span class="live"><i id="liveDot" class="off"></i><span id="liveTxt">connecting…</span></span>
+    </div>
+    <div class="stats stagger">
+      <div class="stat"><div class="l">Smart wallets followed</div><div class="v" id="sWallets">–</div><div class="d">in real time on Solana</div></div>
+      <div class="stat"><div class="l">Paper returns</div><div class="v" id="sReturn">–</div><div class="d" id="sBalance">wallet balance</div></div>
+      <div class="stat"><div class="l">Win rate</div><div class="v" id="sWin">–</div><div class="d">on closed trades</div></div>
+      <div class="stat"><div class="l">Copy speed</div><div class="v" id="sSpeed">–</div><div class="d">from their buy to our copy</div></div>
+    </div>
+    <div class="attr">
+      <a class="credit" href="https://www.coingecko.com/en/api?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>Data powered by</span><img src="/brand/coingecko-api.svg" alt="CoinGecko API"></a>
+      <a class="credit" href="https://www.geckoterminal.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>On-chain data provided by</span><img src="/brand/geckoterminal.svg" alt="GeckoTerminal"></a>
+    </div>
+  </section>
+
+  <section id="how" class="reveal">
+    <h2 class="h2">Find them. Check them.<br>Copy them.</h2>
+    <p class="lead">Three jobs, one panther. Everything runs on live CoinGecko on-chain data and the Solana chain itself.</p>
+    <div class="grid3 stagger">
+      <div class="fc">
+        <div class="pv"><div class="mini">
+          <div class="row"><span class="rk">1</span><span class="ad">7ent…ZxrP</span><span class="pill">score 63</span><span class="pn">+$12.0k</span></div>
+          <div class="row"><span class="rk">2</span><span class="ad">BgQP…ZVQJ</span><span class="pill">score 61</span><span class="pn">+$9.4k</span></div>
+          <div class="row"><span class="rk">3</span><span class="ad">3bza…1n1f</span><span class="pill">score 58</span><span class="pn">+$7.1k</span></div>
+          <div class="row"><span class="rk">4</span><span class="ad">2XkR…Ps9s</span><span class="pill">score 55</span><span class="pn">+$5.8k</span></div>
+        </div></div>
+        <div class="tx"><h3>Smart money</h3><p>Wallets that caught winning memecoins early and kept printing. Snipers, bots, bundles and devs filtered out.</p></div>
+      </div>
+      <div class="fc">
+        <div class="pv"><div class="mini">
+          <div class="mood"><img src="/brand/mood-curious.jpg" alt="Panther looking curious"><div><div class="w">Mid</div><div style="color:var(--muted)">Some good, some bad. DYOR.</div></div></div>
+          <div class="meter"><div class="ml"><span>Rug check</span><b>Pass</b></div><div class="bar"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div></div>
+          <div class="meter"><div class="ml"><span>Smart money</span><b>Some</b></div><div class="bar"><i class="y"></i><i class="y"></i><i></i><i></i></div></div>
+          <form class="ca" id="caForm"><input id="caIn" placeholder="Paste a CA" aria-label="Contract address" autocomplete="off" spellcheck="false"><button class="btn white sm" type="submit">Check it</button></form>
+        </div></div>
+        <div class="tx"><h3>Check a coin</h3><p>Paste any CA: rug check, who's holding, top traders, early entry wallets, and an AI deep dive.</p></div>
+      </div>
+      <div class="fc">
+        <div class="pv"><div class="mini" style="padding:16px 14px 10px">
+          <div style="display:flex;justify-content:space-between;color:var(--muted)"><span>Returns over time</span><span style="color:#3fdc58">+4.4%</span></div>
+          <svg viewBox="0 0 300 130" width="100%" height="130" aria-hidden="true" id="miniCandles"></svg>
+        </div></div>
+        <div class="tx"><h3>Live agent</h3><p>Copies their buys in about a second, takes profit, cuts losers. Paper money only, every trade explained.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="wallets" class="reveal">
+    <h2 class="h2">Real wallets.<br>No snipers, no bots.</h2>
+    <div class="grid2 stagger">
+      <div class="gc">
+        <div class="pv"><img src="/brand/mood-hunting.jpg" alt="Panther watching" data-par="0.08">
+          <div class="over"><div class="mini" style="max-width:none;background:rgba(18,18,20,.88)">
+            <div class="row"><span class="rk">1</span><span class="ad">9pVA…3iP4</span><span style="color:var(--muted)">in 2m after launch · aped $140</span><span class="pn">+$5.6k</span></div>
+            <div class="row"><span class="rk">2</span><span class="ad">GxeL…rYEv</span><span style="color:var(--muted)">in 3m after launch · aped $90</span><span class="pn">+$5.4k</span></div>
+          </div></div>
+        </div>
+        <div class="tx"><h3>Early entry wallets</h3><p>The first 50 real buyers of any Solana coin, with how fast they got in and at what market cap. Copy them in one click.</p><a class="arrow" href="/app#coin">Check a coin →</a></div>
+      </div>
+      <div class="gc">
+        <div class="pv"><img src="/brand/mood-danger.jpg" alt="Panther snarling" data-par="0.08">
+          <div class="over"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip bad">✕ Rug risk</span><span class="chip warn">! freeze authority on</span><span class="chip">skipped: liquidity too thin</span></div></div>
+        </div>
+        <div class="tx"><h3>Rug checks before every ape</h3><p>Every coin a smart wallet buys gets checked first: liquidity, contract flags, holders, momentum. Bad setups get skipped, and you see why.</p><a class="arrow" href="/app">See the latest moves →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta reveal" data-par="-0.04">
+    <img src="/brand/smartthugs-dark-192.png" alt="">
+    <h2 class="h2">Stop guessing.<br>Follow the panther.</h2>
+    <p class="lead" style="margin:14px auto 0">Free to watch. No wallet needed to look around.</p>
+    <div class="btns"><a class="btn white" href="/app">Open dashboard</a><a class="btn dark" href="/app#wallets">See smart money</a></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><a class="logo" href="/"><img src="/brand/smartthugs-dark-64.png" alt=""><span style="color:var(--text)">SmartThugs</span></a><p style="max-width:34ch;margin:12px 0 0">An AI agent for the Solana trenches. Built for the Long Tail hackathon.</p></div>
+      <div><h4>Product</h4><a href="/app#agent">Live agent</a><a href="/app#coin">Check a coin</a><a href="/app#wallets">Smart money</a><a href="/app#settings">Agent settings</a></div>
+      <div><h4>Data</h4><a href="https://www.coingecko.com/en/api?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener">CoinGecko API</a><a href="https://www.geckoterminal.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener">GeckoTerminal</a><a href="https://dexscreener.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener">DexScreener</a></div>
+      <div><h4>About</h4><a href="/terms">Terms &amp; data</a><a href="#how">How it works</a></div>
+    </div>
+    <div class="fbot">
+      <div class="attr" style="margin:0">
+        <a class="credit" href="https://www.coingecko.com/en/api?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>Data powered by</span><img src="/brand/coingecko-api.svg" alt="CoinGecko API"></a>
+        <a class="credit" href="https://www.geckoterminal.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener"><span>On-chain data provided by</span><img src="/brand/geckoterminal.svg" alt="GeckoTerminal"></a>
+        <span>Some coins: data from <a href="https://dexscreener.com?utm_source=smartthugs&amp;utm_medium=referral" target="_blank" rel="noopener" style="text-decoration:underline">DexScreener</a></span>
+      </div>
+      <div>Simulated trades. Not financial advice. · <a href="/terms" style="text-decoration:underline">Terms</a> · © 2026 SmartThugs</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "");
+const usd = (n) => { n = Math.abs(Number(n)); return n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `$${(n / 1e3).toFixed(1)}k` : `$${n.toLocaleString("en-US", { maximumFractionDigits: n < 100 ? 2 : 0 })}`; };
+const pct = (n) => (n == null ? "–" : `${n >= 0 ? "+" : ""}${Number(n).toFixed(1)}%`);
+const hhmm = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+// ---------- hero feed: the agent's latest real moves (falls back to an example) ----------
+const MOODS = { copied: ["hyped", "var(--good)"], skipped: ["curious", "var(--warning)"], sell: ["wary", "var(--critical)"], hunt: ["hunting", "var(--accent)"] };
+function msgHtml(kind, time, body, chips) {
+  const [img, col] = MOODS[kind];
+  return `<div class="msg" style="--mood:${col}"><div class="av"><img src="/brand/mood-${img}.jpg" alt=""></div><div>
+    <div class="who">SmartThugs <span class="tag">AGENT</span><time>${esc(time)}</time></div>
+    <div class="body">${body}</div>${chips ? `<div class="meta">${chips}</div>` : ""}</div></div>`;
+}
+function signalMsg(s) {
+  const coin = `<span class="hl">$${esc(s.symbol ?? short(s.mint))}</span>`;
+  const amt = s.leaderUsd != null ? ` for ${usd(s.leaderUsd)}` : "";
+  if (s.side === "sell") return msgHtml("sell", hhmm(s.at), `Smart wallet <span class="hl">${esc(short(s.wallet))}</span> sold ${coin}${amt}.`, `<span class="chip">${esc(s.action === "copied" ? "we sold too" : s.reason ?? "")}</span>`);
+  if (s.action === "copied") return msgHtml("copied", hhmm(s.at), `Smart wallet <span class="hl">${esc(short(s.wallet))}</span> bought ${coin}${amt}. <span class="up">Aped in with paper money.</span>`, `<span class="chip good">✓ passed the checks</span>${s.scorecard ? `<span class="chip">setup: ${esc(s.scorecard.overall)}</span>` : ""}`);
+  return msgHtml("skipped", hhmm(s.at), `Smart wallet <span class="hl">${esc(short(s.wallet))}</span> bought ${coin}${amt}. Skipped it.`, `<span class="chip warn">${esc(s.reason ?? "didn't pass the checks")}</span>`);
+}
+const EXAMPLE = [
+  msgHtml("hunt", "9:41 AM", `Watching <span class="hl">50 smart wallets</span> live. Waiting for a clean entry.`),
+  msgHtml("copied", "9:42 AM", `Smart wallet <span class="hl">7ent…ZxrP</span> bought <span class="hl">$NIO</span> for $820. <span class="up">Aped in with paper money.</span>`, `<span class="chip good">✓ passed the checks</span><span class="chip">setup: mixed</span>`),
+];
+async function loadFeed() {
+  let html = EXAMPLE;
+  try {
+    const r = await fetch("/api/agent/signals?limit=6");
+    if (r.ok) {
+      const items = ((await r.json()).items ?? []).slice(0, 2).reverse();
+      if (items.length) html = [msgHtml("hunt", hhmm(new Date().toISOString()), `Watching smart money live. Here's what just happened:`), ...items.map(signalMsg)];
+    }
+  } catch {}
+  $("#feed").innerHTML = html.join("");
+  [...document.querySelectorAll(".msg")].forEach((m, i) => setTimeout(() => m.classList.add("in"), 300 + i * 900));
+}
+
+// ---------- live stats ----------
+async function loadStats() {
+  try {
+    const r = await fetch("/api/agent");
+    if (!r.ok) throw 0;
+    const st = await r.json();
+    const on = st.running && st.feed?.connected;
+    $("#liveDot").className = on ? "" : "off";
+    $("#liveTxt").textContent = on ? "live now" : "agent offline";
+    countTo($("#sWallets"), st.feed?.wallets, (v) => Math.round(v));
+    countTo($("#sReturn"), st.totalPnlPct, (v) => pct(v));
+    $("#sReturn").style.color = st.totalPnlPct > 0 ? "#3fdc58" : st.totalPnlPct < 0 ? "#ff6b6b" : "";
+    $("#sBalance").textContent = st.equityUsd != null ? `wallet balance ${usd(st.equityUsd)}` : "wallet balance";
+    countTo($("#sWin"), st.winRatePct, (v) => `${v.toFixed(1)}%`);
+    countTo($("#sSpeed"), st.feed?.avgLagSec, (v) => `${v.toFixed(1)}s`);
+  } catch {
+    $("#liveTxt").textContent = "stats unavailable right now";
+  }
+}
+
+// ---------- mini candles (illustration) ----------
+(function () {
+  const c = [[40, 52, 36, 50], [50, 58, 47, 56], [56, 57, 48, 50], [50, 62, 49, 61], [61, 70, 58, 68], [68, 69, 60, 62], [62, 75, 61, 74], [74, 82, 72, 80], [80, 81, 71, 73], [73, 88, 72, 86], [86, 95, 84, 92], [92, 93, 85, 88]];
+  const y = (v) => 125 - (v - 30) * 1.7, w = 300 / c.length;
+  $("#miniCandles").innerHTML = c.map(([o, h, l, cl], i) => {
+    const x = i * w + w / 2, col = cl >= o ? "#0aac23" : "#dc3c3d";
+    return `<g style="transition-delay:${(i * 0.06).toFixed(2)}s"><line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="1.2"/><rect x="${x - 7}" y="${y(Math.max(o, cl))}" width="14" height="${Math.max(2, Math.abs(y(o) - y(cl)))}" rx="1.5" fill="${col}"/></g>`;
+  }).join("");
+})();
+
+// ---------- paste a CA → dashboard ----------
+$("#caForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const ca = $("#caIn").value.trim();
+  if (ca) location.href = `/app?ca=${encodeURIComponent(ca)}#coin`;
+});
+
+// ---------- reveal on scroll ----------
+const io = new IntersectionObserver((es) => es.forEach((x) => x.isIntersecting && (x.target.classList.add("in"), io.unobserve(x.target))), { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+// ---------- motion: scroll story in the hero, parallax, count-ups ----------
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+function countTo(el, to, fmt) {
+  if (to == null || !Number.isFinite(Number(to))) { el.textContent = "–"; return; }
+  to = Number(to);
+  const from = Number(el.dataset.v ?? 0);
+  el.dataset.v = to;
+  if (reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1100;
+  const step = (now) => { const k = ease(clamp((now - t0) / dur)); el.textContent = fmt(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// hero candles for scene 3: drawn progressively as you scroll
+const SC = (() => {
+  const out = []; let p = 40;
+  for (let i = 0; i < 26; i++) { const o = p, c = o + (Math.sin(i * 1.3) * 4 + 2.2); out.push([o, Math.max(o, c) + 2 + (i % 3), Math.min(o, c) - 2 - (i % 2), c]); p = c; }
+  return out;
+})();
+function drawCandles(k) {
+  const svg = $("#scCandles"); if (!svg) return;
+  const n = Math.max(1, Math.round(SC.length * k)), lo = Math.min(...SC.map((c) => c[2])), hi = Math.max(...SC.map((c) => c[1]));
+  const y = (v) => 160 - ((v - lo) / (hi - lo)) * 150, w = 520 / SC.length;
+  svg.innerHTML = SC.slice(0, n).map(([o, h, l, c], i) => {
+    const x = i * w + w / 2, col = c >= o ? "#0aac23" : "#dc3c3d";
+    return `<line x1="${x}" x2="${x}" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="1.3"/><rect x="${x - w * 0.32}" y="${y(Math.max(o, c))}" width="${w * 0.64}" height="${Math.max(2, Math.abs(y(o) - y(c)))}" rx="2" fill="${col}"/>`;
+  }).join("");
+  const pnl = 12.4 * ease(k);
+  $("#scPnl").textContent = `+$${pnl.toFixed(2)} (+${(pnl * 2).toFixed(1)}%)`;
+}
+const hero = $("#hero"), scenes = [...document.querySelectorAll(".scene")], steps = [...document.querySelectorAll("[data-step]")];
+const pars = [...document.querySelectorAll("[data-par]")];
+let ticking = false;
+function frame() {
+  ticking = false;
+  const vh = innerHeight;
+  // hero: 0..1 over the sticky part
+  const r = hero.getBoundingClientRect();
+  const p = clamp(-r.top / Math.max(1, r.height - (vh - 62)));
+  const seg = p * 3; // three scenes
+  scenes.forEach((sc, i) => {
+    const d = seg - i; // <0 coming, 0..1 on stage, >1 gone
+    const fin = i === 0 ? 1 : clamp((d + 0.15) / 0.25);
+    const fout = i === scenes.length - 1 ? 1 : 1 - clamp((d - 0.85) / 0.25);
+    const op = fin * fout;
+    const ty = (1 - fin) * 40 - (1 - fout) * 70;
+    const sca = 0.96 + 0.04 * op;
+    sc.style.opacity = op.toFixed(3);
+    sc.style.transform = `translateY(${ty.toFixed(1)}px) scale(${sca.toFixed(3)})`;
+    sc.style.pointerEvents = op > 0.5 ? "auto" : "none";
+    const local = clamp(d * 1.4);
+    if (i === 1) sc.querySelectorAll(".bar").forEach((b) => b.style.setProperty("--f", ease(local).toFixed(3)));
+    if (i === 2) drawCandles(clamp(d * 1.25));
+  });
+  const cur = Math.min(2, Math.floor(seg + 0.15));
+  steps.forEach((s, i) => s.classList.toggle("on", i === cur));
+  // headline dims as the story ends and the page takes over
+  $(".heroText").style.opacity = (1 - clamp((p - 0.92) / 0.08) * 0.65).toFixed(3);
+  // parallax
+  for (const el of pars) {
+    const b = el.getBoundingClientRect();
+    const off = (b.top + b.height / 2 - vh / 2) * Number(el.dataset.par);
+    el.style.transform = el.tagName === "IMG" ? `translateY(${off.toFixed(1)}px) scale(1.12)` : `translateY(${off.toFixed(1)}px)`;
+  }
+}
+if (!reduce) {
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener("resize", frame);
+  frame();
+} else {
+  document.querySelectorAll(".sc-m .bar").forEach((b) => b.style.setProperty("--f", 1));
+  drawCandles(1);
+  steps.forEach((s) => s.classList.add("on"));
+}
+
+loadFeed();
+loadStats();
+setInterval(() => !document.hidden && loadStats(), 15_000);
+</script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+</body>
+</html>

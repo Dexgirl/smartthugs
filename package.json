@@ -1,0 +1,25 @@
+{
+  "name": "early-wallet-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "report": "tsx src/report.ts",
+    "export": "tsx src/export.ts",
+    "dip": "tsx src/dip-collect.ts",
+    "dip-report": "tsx src/dip-report.ts",
+    "alerts": "tsx src/alerts.ts",
+    "coin": "tsx src/coin.ts",
+    "radar": "tsx src/radar.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,16 @@
+# docker compose up --build   →  http://localhost:3000
+services:
+  smartthugs:
+    build: .
+    env_file: .env
+    environment:
+      DASHBOARD_HOST: 0.0.0.0
+      API_URL: http://127.0.0.1:8787
+    ports:
+      - "3000:3000"
+    volumes:
+      # the agent's paper account, caches and your wallet list live outside the image
+      - ./agent-data:/app/agent-data
+      - ./coin-data:/app/coin-data
+      - ./ca-analysis:/app/ca-analysis
+    restart: unless-stopped

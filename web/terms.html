@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmartThugs">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://smartthugs.xyz/terms">
+<meta property="og:url" content="https://smartthugs.xyz/terms">
+<title>Terms and data sources · SmartThugs</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-dark-32.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/smartthugs-light-32.png" media="(prefers-color-scheme: light)">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #111213; color: #efefef; font: 15px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  a { color: #338ced; }
+  h1 { font-size: 28px; margin: 18px 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 17px; margin: 28px 0 6px; }
+  p, li { color: #cfcfcf; }
+  .muted { color: #9c9c9c; font-size: 13px; }
+  .box { background: #191919; border: 1px solid #2e2f31; border-radius: 12px; padding: 14px 16px; margin-top: 18px; }
+  .back { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← Back to SmartThugs</a>
+  <h1>Terms and data sources</h1>
+  <p class="muted">Last updated 7 December 2026</p>
+
+  <div class="box"><b>Nothing on SmartThugs is financial advice.</b> The agent trades with simulated (paper) money only. It never holds funds, never signs transactions and never places real orders. Scorecards, reports and agent trades describe data. They are not recommendations to buy, sell or hold anything. Memecoins are extremely risky and you can lose everything you put in.</div>
+
+  <h2>Where the data comes from</h2>
+  <ul>
+    <li><b>Market and on-chain data</b> (prices, market caps, liquidity, volume, pools, price charts, holders, top traders, top holders, recent trades and token safety checks) is provided by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a>. <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a>. On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a>. This data belongs to CoinGecko and is shown under CoinGecko's API terms. It may not be copied, resold or redistributed from this site.</li>
+    <li><b>Coins on chains CoinGecko doesn't list</b> show basic stats from <a href="https://dexscreener.com" target="_blank" rel="noopener">DexScreener</a>, credited where shown.</li>
+    <li><b>Wallet activity</b> is read from the public Solana blockchain.</li>
+    <li><b>AI research notes</b> summarise public X posts (found with xAI's Grok X Search) and the project's own website, written by Anthropic's Claude. They are labelled as AI-written and can be wrong.</li>
+    <li><b>Wallet rankings and scorecards</b> are SmartThugs' own calculations from the data above. They are explained on each page.</li>
+  </ul>
+
+  <h2>Freshness</h2>
+  <p>Prices on the live agent are refreshed every 30 seconds. Coin analyses are cached for up to 2 minutes and AI reports for up to 30 minutes. No CoinGecko data is kept for more than 24 hours without being refreshed. Data can still be late, incomplete or wrong. Always check a coin yourself before acting.</p>
+
+  <h2>Simulated trading</h2>
+  <p>The agent copies trades of public Solana wallets using paper money. Its fills use the CoinGecko price at the time, plus modelled slippage and fees. Real trades would get different prices. Past simulated results don't predict future results.</p>
+
+  <h2>Wallet sign-in</h2>
+  <p>Connecting a Solana wallet only asks you to sign a plain text message. It proves you own the address. It is not a transaction, costs nothing and can't move funds. Only the site owner's wallet can change the agent's settings.</p>
+
+  <h2>Not affiliated</h2>
+  <p>SmartThugs is an independent project built for the Long Tail hackathon. It is not affiliated with, endorsed by or a partner of CoinGecko, GeckoTerminal, DexScreener, Solana, Phantom, xAI or Anthropic. The names are used only to credit data and tools.</p>
+
+  <h2>Use of the site</h2>
+  <p>The site is provided as is, without warranties. Don't scrape it or use it to redistribute data. Usage limits apply to protect the data providers' APIs.</p>
+
+  <p class="muted" style="margin-top:32px"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko</a> · On-chain data provided by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a></p>
+</div>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
+</body>
+</html>

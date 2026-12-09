@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules
+agent-data
+coin-data
+coin-reports
+ca-analysis
+dip-data
+*.log
+.git
