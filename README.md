@@ -3,7 +3,7 @@
 **An AI agent that finds Solana smart money, checks every coin they ape, and copy-trades them live with paper money, so you can see if following them actually pays before you risk a cent.**
 
 - **Live app:** https://smartthugs.xyz (dashboard: https://smartthugs.xyz/app)
-- **Demo video:** _add your YouTube / Loom / X link here_
+- **Demo video:** https://youtu.be/aPoVnntjNlw
 - **Track:** Long Tail hackathon (Superteam Earn × CoinGecko API), AI Agents
 
 > Simulated trades only. No private keys, no real orders. Not financial advice.
