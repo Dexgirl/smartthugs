@@ -1,9 +1,13 @@
 {
-  "name": "early-wallet-tracker",
+  "name": "smartthugs",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "agent": "tsx src/agent.ts",
+    "api": "tsx src/api.ts",
+    "web": "tsx src/dashboard.ts",
+    "all": "sh start-all.sh",
     "start": "tsx src/index.ts",
     "report": "tsx src/report.ts",
     "export": "tsx src/export.ts",

@@ -8,11 +8,18 @@
 
 > Simulated trades only. No private keys, no real orders. Not financial advice.
 
+**Judges, 2-minute check:**
+1. Open https://smartthugs.xyz/app: the agent's live paper account, every trade and every skipped signal with its reason.
+2. Click **Check a coin**, paste any Solana CA (pump.fun coins work great) and get the verdict, chart and wallets to copy.
+3. Run it yourself: [Run it yourself](#run-it-yourself) (Node 22 or Docker, three npm scripts).
+
 ---
 
 ## The problem
 
 Everyone on CT says "just copy the smart wallets". But which wallets? Half the "top traders" on any memecoin are snipers, bundles, bots or the dev. And even a real winner can be a bad copy if you get in late and pay the slippage.
+
+**Who it's for:** Solana memecoin traders who copy wallets from GMGN, Axiom or CT callouts and keep getting exit-liquidity'd.
 
 SmartThugs answers one question for a memecoin trader: **"If I had copied these wallets, would I be up or rekt?"** It does it live, on chain, with real CoinGecko prices, and shows its receipts for every trade.
 
@@ -27,6 +34,20 @@ Anyone can also paste any contract address into **Check a coin** and get:
 - a scorecard with a panther mood: Looks bullish, Mid, Looks weak or Rug risk
 - the price or market cap chart, as candles or a line
 - **Wallets to copy:** up to 50 top-profit wallets, plus the first 50 *real* buyers after launch
+
+## Why it's an agent (acts on its own, grounded in data)
+
+SmartThugs runs by itself, 24/7, with no human in the loop. The live one has been running on a server since 7 Dec 2026.
+
+| Step | What the agent does on its own |
+|---|---|
+| **Watch** | Holds a Solana websocket on each followed wallet and sees a buy or sell in about 1 second. |
+| **Decide** | Scores the coin on CoinGecko on-chain data (rug check, smart money, momentum, liquidity, market cap) and applies its rules: min leader buy, lowest scorecard, min liquidity, max slippage, max open bags, cooldown. |
+| **Act** | Opens a paper trade at the live CoinGecko on-chain price plus modelled slippage and fees, or skips it. |
+| **Manage** | Rechecks open bags every 30s. Sells at take-profit or stop-loss, after the max hold time, or when the wallet it copied sells. |
+| **Explain** | Writes every trade and every skip, with the numbers it used, to `agent-data/trades.jsonl` and `signals.jsonl`. The dashboard shows them under "Where the numbers come from". |
+
+**Grounded, not guessed:** trade decisions are plain rules on CoinGecko and Solana data, so the agent never invents a price or a reason. The LLM is only used for the optional AI deep dive write-up on the coin page, and it is labelled "AI-written, can be wrong". The live results are real paper trades, never backfilled or edited.
 
 ## Built during the hackathon (from 1 Dec 2026)
 
@@ -114,7 +135,7 @@ You need **Node 22+** and these keys in `.env` (copy `.env.example`):
 - `ADMIN_WALLETS`: your public Solana address (optional)
 
 ```bash
-git clone https://github.com/dexgirl/smartthugs.git
+git clone https://github.com/Dexgirl/smartthugs.git
 cd smartthugs
 npm install
 cp .env.example .env        # then open .env and fill in your keys
@@ -125,14 +146,15 @@ cp .env.example .env        # then open .env and fill in your keys
 npm run coin -- <solana mint>          # reads the coin's buyers and scores them (repeat for a few coins)
 npx tsx src/export-wallets.ts          # writes wallets.json
 ```
-For a quick start you can skip this. Instead, put a few wallet addresses in `followWallets` in `agent-settings.json`. That file is created on the agent's first run.
+For a quick start you can skip this. Run `npm run agent` once: it creates `agent-settings.json` and stops because it has no wallets yet. Put a few Solana wallet addresses in `followWallets` in that file, then start it again.
 
 **2. Start the three parts** (in three terminals, or with pm2):
 ```bash
-npx tsx src/agent.ts        # the live paper-trading agent
-npx tsx src/api.ts          # the API on :8787
-npx tsx src/dashboard.ts    # the website on http://localhost:3000
+npm run agent   # the live paper-trading agent   (= npx tsx src/agent.ts)
+npm run api     # the API on :8787                (= npx tsx src/api.ts)
+npm run web     # the website on http://localhost:3000 (= npx tsx src/dashboard.ts)
 ```
+Or all three in one go: `npm run all`.
 
 Open http://localhost:3000. **Check a coin** works right away. The live agent fills in as followed wallets trade.
 
