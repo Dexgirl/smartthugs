@@ -28,7 +28,7 @@ SmartThugs answers one question for a memecoin trader: **"If I had copied these 
 1. **Finds them.** It builds a list of real smart-money wallets from on-chain data, ranked by profit, repeat wins and early entries. Snipers, bots, bundles and devs are left out.
 2. **Checks them.** When a followed wallet buys, the agent checks the coin before it copies anything. The rug check, smart money and momentum checks all use CoinGecko on-chain data. If the coin looks bad, the agent skips it and logs why.
 3. **Copies them.** If the coin passes, the agent opens a paper trade at the real CoinGecko on-chain price, plus modelled slippage and fees. It sells when the wallet sells, at take-profit or stop-loss, or after a set time.
-4. **Shows the receipts.** The dashboard shows the paper balance, returns over time, every trade and every skipped signal with its reason.
+4. **Shows the receipts.** The dashboard shows the paper balance, returns over time, every trade and every skipped signal with its reason. Every trade and every coin scorecard has a source line: the CoinGecko endpoint behind it, when it was fetched, and a Solscan link to the wallet's transaction (or the token).
 
 Anyone can also paste any contract address into **Check a coin** and get:
 - a scorecard with a panther mood: Looks bullish, Mid, Looks weak or Rug risk
@@ -45,9 +45,44 @@ SmartThugs runs by itself, 24/7, with no human in the loop. The live one has bee
 | **Decide** | Scores the coin on CoinGecko on-chain data (rug check, smart money, momentum, liquidity, market cap) and applies its rules: min leader buy, lowest scorecard, min liquidity, max slippage, max open bags, cooldown. |
 | **Act** | Opens a paper trade at the live CoinGecko on-chain price plus modelled slippage and fees, or skips it. |
 | **Manage** | Rechecks open bags every 30s. Sells at take-profit or stop-loss, after the max hold time, or when the wallet it copied sells. |
-| **Explain** | Writes every trade and every skip, with the numbers it used, to `agent-data/trades.jsonl` and `signals.jsonl`. The dashboard shows them under "Where the numbers come from". |
+| **Explain** | Writes every trade and every skip, with the numbers it used, to `agent-data/trades.jsonl` and `signals.jsonl`. The dashboard shows a source line on each one (endpoint, fetch time, Solscan tx) and the full numbers under "Where the numbers come from". |
 
-**Grounded, not guessed:** trade decisions are plain rules on CoinGecko and Solana data, so the agent never invents a price or a reason. The LLM is only used for the optional AI deep dive write-up on the coin page, and it is labelled "AI-written, can be wrong". The live results are real paper trades, never backfilled or edited.
+## What the AI decides vs what the rules decide
+
+Short version: **the AI never touches a price, a score or a trade.** Every number and every buy or sell comes from fixed rules in the code, run on CoinGecko and Solana data. The AI only writes words, and only in one place.
+
+| Part | Decided by | How |
+|---|---|---|
+| Which wallets to follow | **Rules** | Ranked by profit, repeat wins and early entries from on-chain data. Snipers, bots, bundles and devs are filtered out by fixed thresholds. |
+| What a wallet bought or sold | **Code** | Read straight from the Solana transaction's balance changes. |
+| Coin scorecard (rug check, smart money, momentum, verdict) | **Rules** | Fixed thresholds on CoinGecko on-chain data (`src/analyze-ca.ts`, `scorecardOf`). The dashboard says "scored by fixed rules, not AI". |
+| Copy it or skip it | **Rules** | The settings table below: min leader buy, lowest scorecard, min liquidity, max slippage, max open bags, cooldown. |
+| Entry and exit prices | **CoinGecko** | Live on-chain token price, plus modelled slippage and fees. Never estimated by a model. |
+| When to sell | **Rules** | Leader sells, take-profit, stop-loss or max hold time. |
+| Wallets to copy lists | **Rules** | CoinGecko top traders, and early buyers read from the chain. |
+| **AI deep dive** (coin page, optional, on click) | **AI** | Grok finds recent X posts about the coin. Claude writes what it is, the narrative, bull and bear case and catalysts. It's labelled "AI-written, can be wrong". |
+
+Guard rails on the AI deep dive:
+- The numbers in its header (price, market cap, liquidity, volume, scorecard) come from the code, not from the AI.
+- The credibility checks are worked out by code. Only the product check comes from Claude.
+- X posts and websites are treated as untrusted data. Every @handle it cites is checked against posts we actually read, and anything else is dropped.
+- It is capped (30-minute cache, max 100 fresh reports a day) and never says buy or sell.
+- It has no effect on the agent. The agent never reads it.
+
+The live results are real paper trades, logged as they happen, never backfilled or edited.
+
+## Limitations (read this first)
+
+- **Paper trading only, not financial advice.** No private keys, no real orders, no real money. A good paper record does not mean you'd make money copying these wallets.
+- **Fills are modelled, not real.** Slippage and fees are an estimate from trade size vs liquidity. A real swap on a thin pool can fill worse.
+- **Prices are checked every 30 seconds.** A take-profit or stop-loss can trigger later, and at a different price, than it would with a live bot. Memecoins can move a lot in 30 seconds.
+- **Copying has a delay.** The agent sees a wallet's trade about 1 second after the block (each trade shows its delay). The wallet always gets in first.
+- **Filters are rules of thumb.** The sniper, bot, bundle and dev filters and the rug check catch common patterns, not every one. A coin can pass the scorecard and still rug.
+- **The wallet list is ours.** It comes from coins we scanned, so it misses lots of good wallets, and past wins don't promise future ones.
+- **Small sample.** The live account has run since 7 Dec 2026, which is not long enough to prove anything.
+- **You trust our server for the history.** Trades are append-only log files on our server, with each wallet transaction checkable on Solscan. The log itself is not hash-chained yet.
+- **Solana only for the agent.** Check a coin works on other chains, with less data.
+- **The AI deep dive can be wrong,** and X posts about a coin can be paid shills.
 
 ## Built during the hackathon (from 1 Dec 2026)
 

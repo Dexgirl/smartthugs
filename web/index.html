@@ -254,7 +254,10 @@
   .pill.good .i { color: var(--good); } .pill.warn .i { color: var(--warning); } .pill.bad .i { color: var(--critical); }
   details summary { cursor: pointer; color: var(--text-secondary); font-size: 12px; }
   .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; font-size: 12px; margin: 6px 0 0; }
-  .kv dt { color: var(--text-secondary); } .kv dd { margin: 0; word-break: break-all; }
+  .kv dt { color: var(--text-secondary); } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  /* receipts: which API call a number came from, when, and the on-chain tx behind it */
+  .src-line { font-family: var(--mono); font-size: 11px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; word-break: break-word; }
+  .src-line a { color: inherit; text-decoration: underline dotted; }
 
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th { text-align: left; font-weight: 500; font-size: 12px; color: var(--text-secondary); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -910,7 +913,7 @@ function renderTrades(items) {
   const list = items.slice(0, MORE.trades ? 30 : 5);
   $("#tradesList").innerHTML = list.length
     ? list.map((t) => `<div class="list-row"><div>${t.side === "buy" ? pill("pass", "BUY") : pill(t.pnlUsd >= 0 ? "pass" : "fail", "SELL")}</div>
-        <div class="main"><b>${esc(t.symbol ?? short(t.mint))}</b> <span class="muted small">${ago(t.at)}</span><div class="reason">${esc(t.reason)}</div>${tradeDetails(t)}</div>
+        <div class="main"><b>${esc(t.symbol ?? short(t.mint))}</b> <span class="muted small">${ago(t.at)}</span><div class="reason">${esc(t.reason)}</div>${tradeSource(t)}${tradeDetails(t)}</div>
         <div class="amt">${t.side === "buy" ? usd(t.sizeUsd) : `${usd(t.proceedsUsd)}<div class="reason ${cls(t.pnlUsd)}">${signed(t.pnlUsd)}</div>`}</div></div>`).join("")
     : `<div class="empty">No trades yet.</div>`;
 }
@@ -995,7 +998,7 @@ function meterHtml(name, key, part) {
 // mood art in web/brand/mood-<file>.jpg; moods without their own art yet borrow the closest one
 const MOOD_IMG = { hyped: "hyped", curious: "curious", wary: "wary", danger: "danger", hunting: "hunting", rekt: "wary", sleeping: "hunting" };
 const moodTile = (key, alt, badge) => `<div class="mood placeholder" data-mood="${key}"><img src="/brand/mood-${MOOD_IMG[key] ?? "hunting"}.jpg" alt="${esc(alt)}" onload="this.parentNode.classList.remove('placeholder')" onerror="this.onerror=null;this.src='/brand/smartthugs-dark-192.png'"><span class="badge" aria-hidden="true">${badge}</span></div>`;
-function verdictHtml(sc, summary) {
+function verdictHtml(sc, summary, source = "") {
   const key = moodOf(sc), m = MOODS[key];
   return `<div class="verdict" style="--mood:${m.color}">
     ${moodTile(key, `SmartThugs panther: ${m.word.toLowerCase()}`, m.badge)}
@@ -1004,6 +1007,7 @@ function verdictHtml(sc, summary) {
       <div class="meters">${meterHtml("Rug check", "safety", sc.safety)}${meterHtml("Smart money", "smartMoney", sc.smartMoney)}${meterHtml("Momentum", "momentum", sc.momentum)}</div>
       ${summary ? `<details><summary>Why</summary><div style="margin-top:6px">${esc(summary)}</div></details>` : ""}
       <div class="small muted" style="margin-top:6px">${esc(sc.note)}</div>
+      ${source}
     </div>
   </div>`;
 }
@@ -1144,7 +1148,7 @@ function renderAnalysis(a) {
         <div class="attr">${attr}</div>
       </div>
 
-      ${verdictHtml(sc, a.summary)}
+      ${verdictHtml(sc, a.summary, scoreSource(a))}
 
       <div class="card" id="reportCard">
         <div class="card-h"><h2>AI deep dive</h2><span class="ai-tag">AI-written, can be wrong</span></div>
@@ -1193,6 +1197,28 @@ function renderAnalysis(a) {
   fillToggles();
   paintCoinValue();
   $("#reportBtn").addEventListener("click", fullReport);
+}
+
+// ---------------- receipts: source line on every trade and scorecard ----------------
+const whenText = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "–");
+const priceEndpoint = (src) => (/geckoterminal/i.test(src ?? "") ? "GeckoTerminal /api/v2/simple/networks/solana/token_price" : "CoinGecko /api/v3/onchain/simple/networks/solana/token_price");
+function tradeSource(t) {
+  const parts = [`Source: ${esc(priceEndpoint(t.priceSource))}`, `fetched ${esc(whenText(t.priceAt ?? t.at))}`];
+  if (t.leader?.tx) parts.push(`wallet's ${t.side} tx <a href="${SOLSCAN.tx(t.leader.tx)}" target="_blank" rel="noopener">on Solscan ↗</a>`);
+  else if (t.side === "sell") parts.push("exit set by our rules (no wallet tx)");
+  return `<div class="src-line">${parts.join(" · ")}</div>`;
+}
+function scoreSource(a) {
+  const when = `fetched ${esc(whenText(a.generatedAt))}`;
+  const rules = "scored by fixed rules, not AI";
+  if (a.source === "dexscreener") return `<div class="src-line">Source: DexScreener /latest/dex/tokens · ${when} · ${rules}</div>`;
+  const base = a.source === "coingecko" ? "CoinGecko /api/v3/onchain" : "GeckoTerminal /api/v2";
+  const eps = ["/info"];
+  if (a.topTraders) eps.push("/top_traders");
+  if (a.topHolders) eps.push("/top_holders");
+  if (a.recentTrades) eps.push("/trades");
+  const tok = isSol(a) && caOf(a) ? ` · <a href="${SOLSCAN.token(caOf(a))}" target="_blank" rel="noopener">token on Solscan ↗</a>` : "";
+  return `<div class="src-line">Source: ${base}/networks/${esc(a.network ?? a.chain)}/tokens/{ca} + ${eps.join(", ")} · ${when} · ${rules}${tok}</div>`;
 }
 
 function tradeDetails(t) {
